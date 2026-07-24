@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: Small Functions vs Deep Modules</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--warning);
+    color: var(--warning);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--warning);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  .decision-box {
+    border: 2px solid var(--accent2);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--bg-alt);
+  }
+
+  .decision-box h3 { color: var(--accent2); margin-top: 0; }
+  .decision-box .when { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 6: Small Functions vs Deep Modules</h1>
+
+<div class="meta">
+  <span class="tag contested">Contested</span>
+  <span class="tag empirical">Empirical</span>
+  &nbsp;•&nbsp; Lesson 6 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>This is the big one — the single most consequential structural conflict in the software design canon. Two respected authorities, each with devoted followers, giving <em>diametrically opposed</em> advice about how big a function should be. And the empirical evidence leans decisively to one side.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>State both sides of the Small Functions vs Deep Modules debate</li>
+  <li>Read Hatton's defect-density curve and explain what it means for module size</li>
+  <li>Use the decision matrix to choose the right decomposition strategy for a given context</li>
+  <li>Understand why this debate matters <em>more</em> for agents than for humans</li>
+</ul>
+
+<hr>
+
+<h2>The Two Camps</h2>
+
+<h3>Camp 1: Small Functions (Clean Code)</h3>
+
+<p>Robert C. Martin's <em><a href="https://en.wikipedia.org/wiki/Clean_Code_(Martin_book)">Clean Code</a></em> (2008) is one of the most influential programming books ever written. Its central claim about functions:</p>
+
+<blockquote>
+"The first rule of functions is that they should be small. The second rule of functions is that they should be smaller than that."
+<strong>— Robert C. Martin, <em>Clean Code</em></strong>
+</blockquote>
+
+<p>Martin argues functions should rarely exceed 10 lines. Each function should do <strong>one thing</strong>, and do it well. This is the Single Responsibility Principle applied at the function level. Benefits claimed:</p>
+<ul>
+  <li>Each tiny function is easy to understand in isolation</li>
+  <li>Function names document intent at the point of use</li>
+  <li>Unit testing becomes trivial — each function has one input-output mapping to verify</li>
+  <li>Deep nesting is eliminated by extracting inner blocks into named functions</li>
+</ul>
+
+<h3>Camp 2: Deep Modules (A Philosophy of Software Design)</h3>
+
+<p>John Ousterhout's <em><a href="https://web.stanford.edu/~ouster/cgi-bin/aposd.php">A Philosophy of Software Design</a></em> (2018, 2nd ed. 2021) directly challenges the small functions dogma.</p>
+
+<blockquote>
+"I believe that the emphasis on small functions in Clean Code is a mistake. In my experience, excessive decomposition makes systems harder to understand and modify."
+<strong>— John Ousterhout, APoSD 2nd ed.</strong>
+</blockquote>
+
+<p>Ousterhout's argument: splitting a piece of logic into many tiny functions creates <strong>method entanglement</strong> — the reader must jump between multiple function definitions to trace what a single operation does. The real cost of code isn't line count; it's <em>complexity per reader interaction</em>.</p>
+
+<p>His alternative: <strong>deep modules</strong> (from <a href="0003-complexity-information-hiding.html">Lesson 3</a>). A module that is 200-400 lines is <em>fine</em> if it has a small interface and hides complexity well. The goal is to minimize the <strong>total complexity</strong> of the system, not the length of individual functions.</p>
+
+<div class="callout info">
+  <strong>Ousterhout vs Martin — see it directly:</strong> They have an excellent <a href="https://github.com/johnousterhout/aposd-vs-clean-code">public discussion on GitHub</a> where they debate their disagreements point by point. It's rare to see two top-tier authorities engage directly like this.
+</div>
+
+<h2>The Empirical Evidence: Hatton's Curve</h2>
+
+<p>This is where the debate gets interesting — <strong>there's actual data</strong>.</p>
+
+<p>In 1997, <a href="https://leshatton.org/wp-content/uploads/2017/05/SEC-08-1997.pdf">Les Hatton published "The Theory of Relative Defect Proneness"</a>, analyzing the relationship between module size (in lines of code) and defect density across several large industrial systems. The finding:</p>
+
+<pre>
+High ^
+     |  =================
+     | /                 \          <- Logarithmic Growth (Internal Complexity)
+D    |/                   \
+e    |                     \
+f    |                      \
+e    |                       \
+c    |                        \
+t    |                         \
+     |                          \
+D    |                           ================
+e    |                                           \
+n    |                                            \  <- Sweet Spot (200-400 LOC)
+s    |                                             \
+i    |                                              \
+t    |                                               ===============
+y    |                                                              \
+     |   Interface Faults Dominant                                   \
+Low  +----------------------------------------------------------------------->
+     0 LOC                      200 LOC                   400 LOC      1000 LOC
+                                PHYSICAL COMPONENT SIZE (SLOC)
+</pre>
+
+<p>Three distinct regions:</p>
+<ol>
+  <li><strong>0-200 LOC (interface faults dominant):</strong> Very small modules have <em>higher</em> defect density because the interfaces between modules — function signatures, parameter passing, state coordination — are where bugs concentrate. Chop a system into tiny pieces and you get lots of interfaces.</li>
+
+  <li><strong>200-400 LOC (sweet spot):</strong> The optimal balance. Enough logic to be self-contained and do something meaningful, but not so much that internal complexity dominates. Lowest defect density.</li>
+
+  <li><strong>400+ LOC (internal complexity dominant):</strong> Defect density rises as the module becomes too large to hold in working memory. The curve grows logarithmically — slower than the interface-driven spike on the left, but still increasing.</li>
+</ol>
+
+<div class="callout warning">
+  <strong>What this means for the debate:</strong> The empirical evidence contradicts the Clean Code dogma of tiny functions. Micro-functions (under ~20 LOC) are in the <em>most defect-prone</em> region of the curve. This doesn't mean Clean Code is <em>wrong</em> — it means the claimed benefits of tiny functions are not backed by evidence, and there's a measurable cost to interface proliferation.
+</div>
+
+<h2>Why It Matters More for Agents</h2>
+
+<p class="agent-note">For a fresh-context agent, the cost of shallow decomposition is <strong>multiplied</strong>. Every tiny function is potentially in a separate file (or at least a separate tool-read distance away). To trace execution through 10 micro-functions, the agent must make 10 tool calls, reading 10 different locations, burning context budget on navigation rather than reasoning.
+
+<p class="agent-note">The agent-native preference strongly favors deep modules: consolidate related logic so the agent can understand a complete operation by reading 1-2 files. The 200-400 LOC sweet spot aligns well with what an agent can hold in ~2-4K effective context.</p>
+
+<h2>Decision Matrix</h2>
+
+<p>Neither side is universally right. The right choice depends on context:</p>
+
+<div class="decision-box">
+<h3>Choose Small Functions / Micro-Decomposition when:</h3>
+<ul class="when">
+  <li>Building <strong>pure mathematical utilities</strong> — stateless transformations, mapping functions, sorting comparators</li>
+  <li>Writing <strong>callbacks or lambda expressions</strong> — tiny inline functions passed to higher-order functions</li>
+  <li>Working in a <strong>language with no inlining support</strong> where the compiler/interpreter benefits from tiny units</li>
+  <li>The function represents a <strong>genuinely reusable primitive</strong> that will be called from many different contexts</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<h3>Choose Deep Modules / Consolidation when:</h3>
+<ul class="when">
+  <li>Building <strong>stateful orchestrators</strong> — code that coordinates multiple steps (process order, generate report, handle request)</li>
+  <li>Writing <strong>data parsers or protocol handlers</strong> — transforming an input through sequential stages</li>
+  <li>Implementing <strong>transactional systems</strong> — where operations must be atomic and state must be consistent</li>
+  <li>Writing code that an <strong>agent will read</strong> (which is almost always) — minimize interface surface area and tool-call overhead</li>
+</ul>
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Identify the Decomposition Style</h3>
+<p>No code writing required. For each scenario below, identify which camp it reflects (Small Functions or Deep Modules) and <strong>why</strong>:</p>
+
+<ol>
+  <li><strong>Scenario A:</strong> A developer splits a <code>processOrder</code> function into: <code>validateOrder</code>, <code>calculateSubtotal</code>, <code>applyDiscounts</code>, <code>calculateTax</code>, <code>checkInventory</code>, <code>createShipment</code>, <code>chargePayment</code>, <code>sendConfirmation</code>. Each is in its own file.</li>
+
+  <li><strong>Scenario B:</strong> A developer writes a <code>renderReport</code> function that is 320 lines long. It has 3 private helper functions inside the same file. The public interface is just <code>renderReport(data, format)</code>.</li>
+
+  <li><strong>Scenario C:</strong> A function called <code>handleUserAction</code> is 150 lines with a single level of nesting. Its private helpers are defined at the bottom of the same file. A reviewer says "this is too long, extract into smaller functions."</li>
+</ol>
+
+<p>For each scenario:</p>
+<ul>
+  <li>Which camp would approve?</li>
+  <li>Which camp would object?</li>
+  <li>Based on Hatton's curve, what's the expected defect density impact?</li>
+</ul>
+
+<p>Write your analysis in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0007-dry-vs-wrong-abstraction.html"><strong>Lesson 7</strong></a>, the second major debate: DRY vs "Duplication is cheaper than the wrong abstraction." When should you eliminate repetition — and when should you leave it alone?</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://github.com/johnousterhout/aposd-vs-clean-code">Ousterhout vs Martin — direct public discussion</a></li>
+  <li><a href="https://leshatton.org/wp-content/uploads/2017/05/SEC-08-1997.pdf">Hatton, "The Theory of Relative Defect Proneness" (PDF, 1997)</a> — the empirical curve</li>
+  <li><a href="https://web.stanford.edu/~ouster/cgi-bin/aposd.php">Ousterhout, APoSD — Chapters 3-4 on deep modules, Chapter on vs Clean Code</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Clean_Code_(Martin_book)">Wikipedia: Clean Code</a> — overview of Martin's philosophy</li>
+  <li><a href="https://grugbrain.dev/">The Grug Brained Developer</a> — on why tiny abstractions make your brain hurt</li>
+</ul>
+
+<div class="nav">
+  <a href="0005-locality-naming-error-handling.html">← Lesson 5</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0007-dry-vs-wrong-abstraction.html">Lesson 7 →</a>
+</div>
+
+</body>
+</html>

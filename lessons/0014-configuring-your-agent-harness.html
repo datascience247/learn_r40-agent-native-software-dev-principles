@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: Configuring Your Agent Harness</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent3);
+    border-left: 4px solid var(--accent3);
+  }
+
+  .callout.exercise h3 { color: var(--accent3); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  .config-section {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .config-section h3 { margin-top: 0; color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 14: Configuring Your Agent Harness</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 14 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>This is the capstone. Everything you've learned — the principles, the debates, the agent-native translation, the doctrine, the override matrix, the rule format — comes together into <strong>your</strong> agent configuration. By the end of this lesson, you'll have a draft of your own layered ruleset.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Design your own Layer 1 base doctrine (adopting, adapting, or replacing the source proposal)</li>
+  <li>Define a Layer 4 operational mode (spike vs production)</li>
+  <li>Write a root-level AGENTS.md or system prompt using constraint-anchored rules</li>
+  <li>Identify where you'd add domain packs (Layer 2) and project conventions (Layer 3)</li>
+</ul>
+
+<hr>
+
+<h2>The Configuration Process</h2>
+
+<p>Building your agent's ruleset is a five-step process:</p>
+
+<ol>
+  <li><strong>Choose your Layer 1 (Base Doctrine).</strong> Adopt the source proposal, adapt it, or write your own from scratch. This is your engineering philosophy — the taste that's always on.</li>
+
+  <li><strong>Define your Layer 4 (Operational Modes).</strong> What modes do you need? At minimum: Spike (exploration) and Production (shipping). Optionally: Scrub (audit/refactor).</li>
+
+  <li><strong>Identify your Layer 2 (Domain Packs).</strong> What domains do you work in? Each domain gets a pack of rules that Layer 1 cannot override but Layer 3 can.</li>
+
+  <li><strong>Document your Layer 3 (Project Conventions).</strong> Per repo: framework choices, testing patterns, deployment conventions.</li>
+
+  <li><strong>Write the delivery format.</strong> Choose your delivery mechanism: system prompt, AGENTS.md, or both.</li>
+</ol>
+
+<h2>Step 1: Layer 1 — Your Base Doctrine</h2>
+
+<p>You have three options:</p>
+
+<div class="config-section">
+  <h3>Option A: Adopt the source Doctrine As-Is</h3>
+  <p>Use the 6 invariants, 3 preferences, and 1 handover protocol from Lesson 11 exactly as written. This is the <strong>recommended starting point</strong> — it's been designed and tested, and it embodies everything we've covered.</p>
+  <p>Pro: Battle-tested, consistent, minimal. Con: You haven't made it your own yet.</p>
+</div>
+
+<div class="config-section">
+  <h3>Option B: Adapt the source Doctrine</h3>
+  <p>Start from the source proposal, then customize:</p>
+  <ul>
+    <li><strong>Add</strong> rules for gaps you've identified (e.g., a naming consistency rule)</li>
+    <li><strong>Remove</strong> rules that don't apply to your context (e.g., no inheritance rule if you use a language without OOP)</li>
+    <li><strong>Tighten</strong> rules where you want stronger constraints (e.g., "I-1: 100-200 LOC" instead of "200-400")</li>
+    <li><strong>Relax</strong> rules that you find too restrictive</li>
+  </ul>
+</div>
+
+<div class="config-section">
+  <h3>Option C: Write Your Own from Scratch</h3>
+  <p>Use the principles as raw material and craft your own doctrine. You know the trade-offs now. Decide what matters to you.</p>
+  <p>Pro: Fully aligned with your values. Con: You'll need to iterate — your first draft won't be as refined as the source version.</p>
+</div>
+
+<h2>Step 2: Layer 4 — Operational Modes</h2>
+
+<p>Define when each mode is active and what it overrides:</p>
+
+<pre><span class="hl">## Operational Modes</span>
+
+<span class="cm">### Mode: Spike</span>
+Active when: <span class="hl">--spike</span> flag is set, or the task explicitly says "explore" or "prototype"
+Relaxes: I-4 (inline docs), P-2 (premature abstraction), P-3 (state externalization)
+Preserves: I-1 (locality), I-2 (explicitness), I-3 (error handling), I-5 (interface targeting), I-6 (testing)
+<span class="cm"># I-6 relaxed to: must at least run "compile + lint" — full test suite optional</span>
+
+<span class="cm">### Mode: Production</span>
+Active when: no mode flag is set, or <span class="hl">--prod</span> flag is set
+Effect: All Layer 1 rules fully active. No relaxations.
+
+<span class="cm">### Mode: Scrub</span>
+Active when: <span class="hl">--scrub</span> or task says "audit" or "refactor"
+Effect: All invariants active. I-6 (testing) applies to new/modified code only.
+Must flag missing test coverage in existing code.</pre>
+
+<h2>Step 3: Layer 2 — Domain Packs</h2>
+
+<p>Domain packs add rules on top of Layer 1. They cannot remove invariants. Example for a Python/React domain:</p>
+
+<pre><span class="hl">## Domain Pack: Python Backend</span>
+- Must use type annotations on all public functions
+- Prefer dataclasses over plain dicts for structured data
+- Must not use wildcard imports (<code>from x import *</code>)
+
+<span class="hl">## Domain Pack: React Frontend</span>
+- Must use explicit prop types (TypeScript interfaces or PropTypes)
+- Must not use the Context API for state that changes more than once per session
+- Prefer functional components over class components</pre>
+
+<h2>Step 4: Layer 3 — Project Conventions</h2>
+
+<p>Per-repo rules that override Layer 1 preferences and (with logging) structural invariants. Typically stored in <code>AGENTS.md</code> at the repo root:</p>
+
+<pre><span class="hl">## Project: Acme Checkout</span>
+- Language: TypeScript, Node 22
+- Framework: Express with tsoa for OpenAPI generation
+- Database: PostgreSQL via Prisma ORM
+- Testing: Jest with 80% coverage target
+- <span class="hl">Override P-1:</span> This codebase uses class-based services. Maintain consistency.
+- <span class="hl">Override I-1:</span> Existing files are 50-100 LOC. Keep new files consistent; flag for refactoring.</pre>
+
+<h2>Step 5: Delivery Format</h2>
+
+<p>Choose where the rules live:</p>
+
+<table style="width:100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.85rem;">
+  <tr style="border-bottom: 1px solid var(--border);">
+    <th style="text-align: left; padding: 0.5rem;">Format</th>
+    <th style="text-align: left; padding: 0.5rem;">Best for</th>
+    <th style="text-align: left; padding: 0.5rem;">Trade-off</th>
+  </tr>
+  <tr style="border-bottom: 1px solid var(--border);">
+    <td style="padding: 0.5rem;">System prompt</td>
+    <td style="padding: 0.5rem;">Always-on base (Layer 1)</td>
+    <td style="padding: 0.5rem;">Always active, but can't be changed per-repo easily</td>
+  </tr>
+  <tr style="border-bottom: 1px solid var(--border);">
+    <td style="padding: 0.5rem;">AGENTS.md</td>
+    <td style="padding: 0.5rem;">Project-specific (Layer 3)</td>
+    <td style="padding: 0.5rem;">Read per-repo, but the agent must know to look for it</td>
+  </tr>
+  <tr>
+    <td style="padding: 0.5rem;">Both</td>
+    <td style="padding: 0.5rem;">Full stack</td>
+    <td style="padding: 0.5rem;">Best coverage, but must ensure no contradictions</td>
+  </tr>
+</table>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Capstone Exercise: Design Your Agent Configuration</h3>
+<p>This is the big one. Design your own layered configuration. Write it in NOTES.md. At minimum, produce:</p>
+
+<ol>
+  <li><strong>Your Layer 1</strong> — Choose Option A, B, or C. If B or C, write your rules. At least 3 invariants, 2 preferences, 1 handover rule.</li>
+  <li><strong>Your Layer 4 modes</strong> — Define at least Spike and Production. What does each relax?</li>
+  <li><strong>One domain rule</strong> (Layer 2) for a domain you work in.</li>
+  <li><strong>One project convention</strong> (Layer 3) from a project you know.</li>
+  <li><strong>Delivery format</strong> — where will each layer live?</li>
+</ol>
+</div>
+
+<hr>
+
+<h2>Beyond These 14 Lessons</h2>
+
+<p>You've completed the planned curriculum. Here's what you can explore next:</p>
+
+<ul>
+  <li><strong>Deeper dives:</strong> Read the canon sources themselves — Ousterhout, Clean Code, Code Complete, Pragmatic Programmer</li>
+  <li><strong>Build a domain pack (domain packs):</strong> Create a proper Layer 2 for a domain you know well</li>
+  <li><strong>Real-world case studies:</strong> Find open-source projects that follow (or violate) these principles and analyze them</li>
+  <li><strong>Multi-agent coordination:</strong> Advanced topic — how do these principles scale to multiple agents?</li>
+  <li><strong>Dynamic codebase representation:</strong> The frontier problem — how to represent codebases for agents without exhausting context</li>
+</ul>
+
+<blockquote>
+"Design philosophy is wisdom and judgement when it comes to design. Wisdom is understanding the long term consequences of decisions. Judgement is understanding the tradeoffs between decisions."
+<strong>— You, Lesson 1 (revisited)</strong>
+</blockquote>
+
+<p>You wrote that in Lesson 1, when you were 100% new. After 14 lessons, does it still hold? Has the meaning deepened?</p>
+
+<div class="callout">
+  <p><strong>Thank you for learning with me.</strong> Ask follow-up questions, explore the recommended readings, or come back anytime to go deeper on any topic. This workspace and all its resources are yours to keep.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://github.com/johnousterhout/aposd-vs-clean-code">Ousterhout vs Martin — the direct discussion</a></li>
+  <li><a href="https://web.stanford.edu/~ouster/cgi-bin/aposd.php">Ousterhout, <em>A Philosophy of Software Design</em></a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Clean_Code_(Martin_book)">Martin, <em>Clean Code</em></a></li>
+  <li><a href="https://pragprog.com/titles/tpp20/">Hunt & Thomas, <em>The Pragmatic Programmer</em></a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Code_Complete">McConnell, <em>Code Complete</em></a></li>
+  <li><a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Metz, "The Wrong Abstraction"</a></li>
+  <li><a href="https://grugbrain.dev/">The Grug Brained Developer</a></li>
+</ul>
+
+<div class="nav">
+  <a href="0013-writing-constraint-anchored-rules.html">← Lesson 13</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="../index.html">Course Index →</a>
+</div>
+
+</body>
+</html>

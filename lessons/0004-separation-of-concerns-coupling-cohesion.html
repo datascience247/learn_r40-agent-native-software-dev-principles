@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Separation of Concerns, Coupling & Cohesion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .scale-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+  }
+
+  .scale-table th, .scale-table td {
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+    text-align: left;
+  }
+
+  .scale-table th {
+    background: var(--bg-alt);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .scale-table .worst { color: var(--error); }
+  .scale-table .best { color: var(--accent3); }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>Lesson 4: Separation of Concerns, Coupling & Cohesion</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  <span class="tag empirical">Empirical</span>
+  &nbsp;•&nbsp; Lesson 4 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>Information hiding tells us <em>what</em> to hide. Separation of concerns tells us <em>how</em> to slice. Coupling and cohesion tell us <em>how well</em> we sliced. This lesson gives you the vocabulary and metrics to evaluate module quality objectively.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Explain separation of concerns with a concrete example</li>
+  <li>Identify the coupling type between two modules</li>
+  <li>Estimate cohesion of a module by looking at its methods</li>
+  <li>Understand the empirical evidence linking these metrics to defect rates</li>
+</ul>
+
+<hr>
+
+<h2>Separation of Concerns</h2>
+
+<p><a href="https://en.wikipedia.org/wiki/Separation_of_concerns">Separation of concerns</a> (SoC) is the idea that a program should be divided into distinct sections, each addressing a separate <em>concern</em> — a specific aspect of the system's functionality or policy. Edsger Dijkstra is credited with articulating it in his 1974 essay <a href="https://www.cs.utexas.edu/users/EWD/transcriptions/EWD03xx/EWD340.html">"The Humble Programmer"</a>:</p>
+
+<blockquote>
+"Let me start with a very general philosophical remark: the separation of concerns is the only way I know of to 'keep one's head' when tackling a complex problem."
+<strong>— Edsger Dijkstra, EWD 340</strong>
+</blockquote>
+
+<p>A "concern" can be at any level:</p>
+<ul>
+  <li><strong>High level:</strong> UI logic, business logic, data access (the classic three-tier architecture)</li>
+  <li><strong>Mid level:</strong> Authentication, logging, payments, notifications</li>
+  <li><strong>Low level:</strong> Input validation, formatting, caching</li>
+</ul>
+
+<p>When concerns are mixed, you get code like this — the dreaded "everything module":</p>
+
+<pre><span class="kw">def</span> handle_request(request):
+    <span class="cm"># Validate input (validation concern)</span>
+    <span class="kw">if</span> <span class="str">'email'</span> <span class="kw">not in</span> request:
+        <span class="kw">return</span> <span class="str">'Bad request'</span>, 400
+
+    <span class="cm"># Business logic (domain concern)</span>
+    user = db.query(<span class="str">'SELECT * FROM users WHERE email=?'</span>, request[<span class="str">'email'</span>])
+    <span class="kw">if</span> user <span class="kw">and</span> check_password(request[<span class="str">'password'</span>], user[<span class="str">'hash'</span>]):
+        token = generate_token(user[<span class="str">'id'</span>])
+
+        <span class="cm"># Audit logging (logging concern)</span>
+        log_event(<span class="str">'login'</span>, user[<span class="str">'id'</span>])
+
+        <span class="cm"># Response formatting (presentation concern)</span>
+        <span class="kw">return</span> {<span class="str">'token'</span>: token, <span class="str">'user'</span>: sanitize(user)}
+
+    <span class="kw">return</span> <span class="str">'Unauthorized'</span>, 401</pre>
+
+<p>This function does <strong>four things</strong>: validate, authenticate, log, format. When separated:</p>
+
+<pre><span class="cm"># Each file/module owns one concern</span>
+<span class="cm"># auth.py</span>
+<span class="kw">def</span> login(email: str, password: str) -> LoginResult: ...
+
+<span class="cm"># audit.py</span>
+<span class="kw">def</span> log_event(event: str, user_id: str): ...
+
+<span class="cm"># serializers.py</span>
+<span class="kw">def</span> user_response(user: dict) -> dict: ...
+
+<span class="cm"># handler.py (orchestrates, doesn't implement)</span>
+<span class="kw">def</span> handle_login(request):
+    validate(request)
+    result = auth.login(request[<span class="str">'email'</span>], request[<span class="str">'password'</span>])
+    audit.log_event(<span class="str">'login'</span>, result.user_id)
+    <span class="kw">return</span> serializers.user_response(result.user)</pre>
+
+<p>Why is the separated version better? Each piece can be understood, tested, and changed independently. An agent reading <code>auth.py</code> doesn't need to know about HTTP responses or audit schemas.</p>
+
+<h2>Coupling — The Enemy of Change</h2>
+
+<p><a href="https://en.wikipedia.org/wiki/Coupling_(computer_programming)">Coupling</a> measures how much one module depends on the internals of another. Lower is better. There's a well-known spectrum:</p>
+
+<table class="scale-table">
+  <tr>
+    <th>Type</th>
+    <th>Description</th>
+    <th>Example</th>
+  </tr>
+  <tr>
+    <td class="worst">Content (worst)</td>
+    <td>One module modifies internal data of another</td>
+    <td><code>obj.internal_list.append(x)</code></td>
+  </tr>
+  <tr>
+    <td class="worst">Common</td>
+    <td>Modules share global state</td>
+    <td>Both read/write a global config dict</td>
+  </tr>
+  <tr>
+    <td>Control</td>
+    <td>Passing a flag that tells another module what to do</td>
+    <td><code>process(data, 'summary')</code> vs <code>process(data, 'detail')</code></td>
+  </tr>
+  <tr>
+    <td>Stamp</td>
+    <td>Passing an entire data structure when only part is needed</td>
+    <td><code>send_email(user)</code> when it only needs <code>user.email</code></td>
+  </tr>
+  <tr>
+    <td class="best">Data (best)</td>
+    <td>Passing only what's needed via parameters</td>
+    <td><code>send_email(email_addr, subject, body)</code></td>
+  </tr>
+</table>
+
+<p>Every step up this spectrum makes change harder. Content coupling (modifying another module's internals) means a change in one module directly breaks another. Data coupling means each module can change its internals freely as long as the parameter types stay the same.</p>
+
+<div class="callout info">
+  <strong>Empirical evidence:</strong> Chidamber & Kemerer's <a href="https://ieeexplore.ieee.org/document/295895">CBO (Coupling Between Objects) metric</a> has been repeatedly shown to correlate with defect density. A module that is coupled to 15 other classes is systematically more bug-prone than one coupled to 3 — regardless of the quality of the code inside. This is one of the most reliably replicated findings in empirical software engineering.
+</div>
+
+<h3>Agent-Native View of Coupling</h3>
+
+<p class="agent-note">For a fresh-context agent, coupling has a <strong>concrete token cost</strong>. To understand a module that's coupled to 10 others, the agent must read those 10 modules too. Each read is a tool call consuming context budget. High coupling cascades into massive context consumption. The agent-native preference isn't just "low coupling" — it's <strong>verifiably bounded coupling</strong>: the agent should be able to understand any module by reading at most N other files (where N is small, ideally &le;3).</p>
+
+<h2>Cohesion — The Friend of Focus</h2>
+
+<p><a href="https://en.wikipedia.org/wiki/Cohesion_(computer_science)">Cohesion</a> measures how closely the elements inside a module belong together. Higher is better.</p>
+
+<table class="scale-table">
+  <tr>
+    <th>Type</th>
+    <th>Description</th>
+    <th>Example</th>
+  </tr>
+  <tr>
+    <td class="worst">Coincidental (worst)</td>
+    <td>Elements grouped arbitrarily</td>
+    <td>A module called <code>utils</code> with <code>format_date()</code>, <code>send_email()</code>, and <code>fibonacci()</code></td>
+  </tr>
+  <tr>
+    <td>Logical</td>
+    <td>Elements do similar things, chosen by a flag</td>
+    <td><code>process(data, type="pdf"|"csv"|"html")</code></td>
+  </tr>
+  <tr>
+    <td>Communicational</td>
+    <td>Elements operate on the same data</td>
+    <td>All methods in a class read/write the same instance variables</td>
+  </tr>
+  <tr>
+    <td>Sequential</td>
+    <td>Output of one element is input to another</td>
+    <td><code>validate()</code> → <code>process()</code> → <code>format()</code> in a pipeline</td>
+  </tr>
+  <tr>
+    <td class="best">Functional (best)</td>
+    <td>All elements contribute to one well-defined task</td>
+    <td>A <code>PasswordHasher</code> class with <code>hash()</code>, <code>verify()</code>, and <code>needs_rehash()</code></td>
+  </tr>
+</table>
+
+<p>Functional cohesion is the goal: a module should do <strong>one thing</strong> and have all its internals serve that thing. This doesn't mean functions must be tiny (see <a href="0006-small-functions-vs-deep-modules.html">Lesson 6</a>). It means they must be <em>focused</em>.</p>
+
+<div class="callout info">
+  <strong>Empirical evidence:</strong> Chidamber & Kemerer's <a href="https://ieeexplore.ieee.org/document/295895">LCOM (Lack of Cohesion in Methods)</a> metric measures how many methods share instance variables. High LCOM (low cohesion) correlates with higher defect rates and change-proneness. It's a warning signal: this class might be doing too many things and should be split.
+</div>
+
+<h2>The Coupling-Cohesion Trade-off</h2>
+
+<p>There's a relationship between coupling and cohesion that every designer should know:</p>
+
+<blockquote>
+<strong>Low cohesion forces high coupling.</strong>
+</blockquote>
+
+<p>If a module has low cohesion (it does unrelated things), then any module that needs <em>one</em> of those things is coupled to <em>all</em> of them — including the unrelated ones. The fix is always the same: <strong>split the module by concern.</strong></p>
+
+<p>Let's see this in action:</p>
+
+<pre><span class="cm">// Low cohesion → high coupling: UserManager handles auth AND billing AND email</span>
+<span class="kw">class</span> UserManager {
+    login(email, pw) { ... }
+    chargeUser(userId, amount) { ... }    <span class="cm">// why is billing here?</span>
+    sendWelcomeEmail(userId) { ... }      <span class="cm">// why is email here?</span>
+}
+
+<span class="cm">// Any code that needs billing is coupled to UserManager and all its concerns</span></pre>
+
+<p>vs.</p>
+
+<pre><span class="cm">// High cohesion → low coupling: each class owns one concern</span>
+<span class="kw">class</span> AuthService { login(email, pw) { ... } }
+<span class="kw">class</span> BillingService { chargeUser(userId, amount) { ... } }
+<span class="kw">class</span> NotificationService { sendWelcome(userId) { ... } }</pre>
+
+<p>The second version lets you use <code>BillingService</code> without pulling in login logic or email templates. An agent reading <code>BillingService</code> only needs to understand billing.</p>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Diagnose and Split</h3>
+<p>Here's a class with poor cohesion and high coupling. Your job:</p>
+<ol>
+  <li>Identify how <strong>many concerns</strong> are mixed in this class</li>
+  <li>Name each concern</li>
+  <li>Propose a split: what would the new classes/modules be?</li>
+</ol>
+
+<pre><span class="kw">class</span> <span class="hl">ReportGenerator</span>:
+    <span class="kw">def</span> __init__(self):
+        self.temp_dir = <span class="str">'/tmp/reports'</span>
+
+    <span class="kw">def</span> fetch_data(self, query):
+        <span class="cm"># Connects to database, runs query, returns rows</span>
+        <span class="kw">pass</span>
+
+    <span class="kw">def</span> render_chart(self, data, chart_type):
+        <span class="cm"># Generates a matplotlib chart, saves to temp file</span>
+        <span class="kw">pass</span>
+
+    <span class="kw">def</span> build_html(self, data, chart_path):
+        <span class="cm"># Builds an HTML document with embedded chart</span>
+        <span class="kw">pass</span>
+
+    <span class="kw">def</span> send_email(self, to, html):
+        <span class="cm"># Connects to SMTP server, sends email with HTML body</span>
+        <span class="kw">pass</span>
+
+    <span class="kw">def</span> cleanup(self):
+        <span class="cm"># Deletes temp files</span>
+        <span class="kw">pass</span>
+
+    <span class="kw">def</span> <span class="hl">generate_and_send</span>(self, query, chart_type, recipients):
+        data = self.fetch_data(query)
+        chart = self.render_chart(data, chart_type)
+        html = self.build_html(data, chart)
+        <span class="kw">for</span> r <span class="kw">in</span> recipients:
+            self.send_email(r, html)
+        self.cleanup()</pre>
+
+<p>Write your diagnosis and proposed split in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0005-locality-naming-error-handling.html"><strong>Lesson 5</strong></a>, we cover three practical [Broad Consensus] principles: locality of co-change (things that change together should live together), semantic naming (the folklore we have to navigate), and error handling rigor.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://en.wikipedia.org/wiki/Separation_of_concerns">Wikipedia: Separation of Concerns</a> — overview and history</li>
+  <li><a href="https://en.wikipedia.org/wiki/Coupling_(computer_programming)">Wikipedia: Coupling</a> — the coupling spectrum with examples</li>
+  <li><a href="https://en.wikipedia.org/wiki/Cohesion_(computer_science)">Wikipedia: Cohesion</a> — types of cohesion</li>
+  <li><a href="https://ieeexplore.ieee.org/document/295895">Chidamber & Kemerer, "A Metrics Suite for Object Oriented Design" (1994)</a> — CBO, LCOM, DIT</li>
+  <li><a href="https://www.cs.utexas.edu/users/EWD/transcriptions/EWD03xx/EWD340.html">Dijkstra, "The Humble Programmer" (EWD 340)</a> — the origin of separation of concerns</li>
+</ul>
+
+<div class="nav">
+  <a href="0003-complexity-information-hiding.html">← Lesson 3</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0005-locality-naming-error-handling.html">Lesson 5 →</a>
+</div>
+
+</body>
+</html>

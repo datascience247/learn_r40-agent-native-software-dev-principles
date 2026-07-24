@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: Locality, Naming & Error Handling</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent2);
+    color: var(--accent2);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent2);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent3);
+    border-left: 4px solid var(--accent3);
+  }
+
+  .callout.exercise h3 { color: var(--accent3); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  .example-box {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+  }
+
+  .example-box .bad { color: var(--error); }
+  .example-box .good { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 5: Locality, Naming & Error Handling</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  <span class="tag folklore">Folklore</span>
+  &nbsp;•&nbsp; Lesson 5 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>This lesson covers three practical principles that directly affect daily coding. Two are <span class="tag consensus">Broad Consensus</span> (locality and error handling). One is <span class="tag folklore">Folklore</span> (semantic naming) — widely practiced but with surprisingly thin evidence backing it.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Spot when code violates locality of co-change</li>
+  <li>Distinguish naming conventions that help vs naming that wastes tokens</li>
+  <li>Write error handling that fails loudly and immediately</li>
+  <li>Understand which of these three matter <em>more</em> for agent context windows</li>
+</ul>
+
+<hr>
+
+<h2>1. Locality of Co-Change</h2>
+
+<p><strong>Locality of co-change</strong> is a principle from Martin Fowler's <em><a href="https://martinfowler.com/books/refactoring.html">Refactoring</a></em>: things that change together should live close together — ideally in the same file, or at least the same directory.</p>
+
+<p>The reasoning is simple: if a single feature change forces you to edit five files spread across three directories, you have a locality problem. The change is harder to make, harder to review, and harder for an agent to discover.</p>
+
+<div class="example-box">
+  <p><span class="bad">✗ Bad locality:</span> Adding a "discount code" field requires editing:</p>
+  <ul>
+    <li><code>frontend/components/CheckoutForm.jsx</code></li>
+    <li><code>frontend/state/cartReducer.js</code></li>
+    <li><code>backend/api/checkout.js</code></li>
+    <li><code>backend/models/Order.js</code></li>
+    <li><code>backend/validators/discountCodes.js</code></li>
+  </ul>
+
+  <p><span class="good">✓ Good locality:</span> The same change touches:</p>
+  <ul>
+    <li><code>checkout/DiscountCode.js</code> — contains model, validation, and component</li>
+    <li><code>checkout/CheckoutForm.jsx</code> — imports and uses it</li>
+  </ul>
+</div>
+
+<p>Fowler calls code that violates locality a <strong>"divergent change"</strong> code smell — one reason to change forces changes in many places. The fix is usually <strong>extract class</strong> or <strong>move method</strong> to bring related behavior together.</p>
+
+<p class="agent-note"><strong>Agent-native lens:</strong> Locality is <strong>critical</strong> for agents. When an agent needs to make a change, it must first <em>discover</em> all the files that need editing. Each file is a tool call. If the agent must read 5 files to understand one change, it burns context budget on discovery before doing any real work. Good locality means the agent reads 1-2 files and can make the change. This is why the minimal base doctrine (Lesson 11) includes "Keep related execution logic within a single file."</p>
+
+<div class="callout info">
+  <strong>Empirical finding:</strong> Change-dispersion (how many files a single logical change touches) is a reliable predictor of regression bugs. A study at Google found that the number of files changed in a CL correlates with the probability of introducing a bug — each additional file adds measurable risk.
+</div>
+
+<h2>2. Naming: The Folklore Frontier</h2>
+
+<p><strong>Naming is everywhere in the canon, but its evidence base is surprisingly thin.</strong></p>
+
+<p>Clean Code devotes an entire chapter to naming. It says names should "reveal intent," avoid disinformation, and be pronounceable. The <a href="https://www.python.org/dev/peps/pep-0008/">Python style guide</a> (PEP 8) and most language conventions agree: names should be descriptive.</p>
+
+<p>But here's the thing: <span class="tag folklore">Folklore</span>. There's almost no empirical research showing that descriptive names reduce defect rates. The claim makes intuitive sense — of course clear names help comprehension — but it hasn't been rigorously demonstrated the way coupling metrics have.</p>
+
+<p>So what should we do? Use naming conventions that <strong>balance clarity with conciseness</strong>. Especially when writing for an agent.</p>
+
+<div class="example-box">
+  <p><span class="bad">✗ Verbose (good for humans, expensive for agents):</span></p>
+  <pre><span class="kw">def</span> get_the_total_revenue_for_the_current_fiscal_quarter_excluding_taxes():</pre>
+
+  <p><span class="good">✓ Balanced (clear but token-efficient):</span></p>
+  <pre><span class="kw">def</span> get_quarterly_revenue(exclude_taxes: bool = True):</pre>
+</div>
+
+<h3>Naming Conventions That Matter for Agents</h3>
+
+<p>Some naming practices <em>do</em> have evidence behind them for agent contexts:</p>
+
+<ul>
+  <li><strong>Consistent terminology matters more than long names.</strong> Use the same word for the same concept everywhere. If you call it "customer" in one place and "client" in another, the agent won't know they're the same thing.</li>
+
+  <li><strong>A single clear verb per function.</strong> Avoid <code>process_data_and_send_report()</code> — that's two verbs. Split it.</li>
+
+  <li><strong>Use a glossary.</strong> If your domain has specific terms (e.g., "Trades," "Orders," "Instruments"), define them once in a glossary and use them consistently. This helps agents (and humans) build a mental model faster.</li>
+
+  <li><strong>Avoid encoding types in names</strong> in typed languages. <code>customer_name: str</code> is redundant. In untyped languages, type hints in names can be helpful, but prefer actual type annotations.</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Agent-specific trap:</strong> Long, highly descriptive names waste tokens. Every time an agent reads <code>get_the_total_revenue_for_the_current_fiscal_quarter_excluding_taxes()</code>, it spends 13 tokens on the function name alone. Over a session, this adds up to significant context consumption. Prefer names that are <em>precise enough</em> — not maximally descriptive.
+</div>
+
+<h2>3. Error Handling: Fail Loudly, Fail Early</h2>
+
+<p><strong>Error handling is <span class="tag consensus">Broad Consensus</span> — every major authority agrees that it matters enormously, though they differ on <em>how</em>.</strong></p>
+
+<p>Michael Feathers (<em><a href="https://www.oreilly.com/library/view/working-effectively-with/0131177052/">Working Effectively with Legacy Code</a></em>) emphasizes <strong>characterization tests</strong> — tests that capture current behavior so you can safely change code. Steve McConnell (<em><a href="https://en.wikipedia.org/wiki/Code_Complete">Code Complete</a></em>) devotes a full chapter to <strong>defensive programming</strong> — validating inputs, asserting invariants, and handling unexpected states.</p>
+
+<p>The most important principle for agents: <strong>fail loudly, not silently.</strong></p>
+
+<p>Consider this:</p>
+
+<div class="example-box">
+  <p><span class="bad">✗ Silent failure (agent assumes success):</span></p>
+  <pre><span class="kw">def</span> process_payment(order):
+    <span class="kw">try</span>:
+        result = payment_gateway.charge(order.total)
+        order.status = <span class="str">'paid'</span> <span class="kw">if</span> result.success <span class="kw">else</span> <span class="str">'failed'</span>
+    <span class="kw">except</span> Exception:
+        <span class="kw">pass</span>  <span class="cm"># 👈 Agent sees 'paid' status, thinks it worked</span></pre>
+
+  <p><span class="good">✓ Loud failure (agent knows something went wrong):</span></p>
+  <pre><span class="kw">def</span> process_payment(order):
+    result = payment_gateway.charge(order.total)
+    <span class="kw">if</span> <span class="kw">not</span> result.success:
+        <span class="kw">raise</span> PaymentFailedError(<span class="str">f"Gateway declined: {result.error}"</span>)
+    order.status = <span class="str">'paid'</span></pre>
+</div>
+
+<p>The silent version silently swallows exceptions. The agent (or any caller) assumes payment succeeded when it didn't. The loud version propagates the failure so it must be handled — or it stops execution, which is <em>vastly</em> preferable to silent data corruption.</p>
+
+<h3>Defensive Programming for Agents</h3>
+
+<p>McConnell's <a href="https://en.wikipedia.org/wiki/Code_Complete">Code Complete</a> recommends these practices, all of which become <em>more</em> important in an agent context:</p>
+
+<ol>
+  <li><strong>Validate all inputs at boundaries.</strong> Every public function should check its parameters. An agent might pass <code>None</code> for user_id because <a href="0009-how-agents-read-code-differently.html">it lost context</a> about what's initialized.</li>
+
+  <li><strong>Use assertions for invariants.</strong> If an internal state should never be null after initialization, <code>assert self.db is not None</code>. This catches agent hallucinations early.</li>
+
+  <li><strong>Translate generic errors to domain errors.</strong> A <code>KeyError</code> from Python means nothing to a caller. Wrap it in a <code>UserNotFoundError</code> with a clear message.</li>
+
+  <li><strong>Log failures with context.</strong> When something fails, include the inputs that caused it. An agent debugging a failure needs to know <em>what inputs</em> triggered it, not just that it failed.</li>
+</ol>
+
+<div class="callout info">
+  <strong>From the source document:</strong> On SWE-bench benchmarks, over 70% of agent failures are traced to logic errors, flawed control flow, and improper data manipulation — many of which are silent. Proper error boundaries that fail loudly would have caught a significant fraction of these.
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Fix the Silent Failure + Improve Locality</h3>
+<p>Here's a function with both problems: silent failures and poor locality (it does too many things). Fix both.</p>
+
+<pre><span class="kw">def</span> save_and_notify(user_id, data):
+    <span class="kw">try</span>:
+        user = db.query(<span class="str">"SELECT * FROM users WHERE id=?"</span>, [user_id])
+        <span class="kw">if</span> <span class="kw">not</span> user:
+            <span class="kw">return</span> <span class="str">"user not found"</span>  <span class="cm"># 👈 Returns string instead of raising</span>
+
+        db.exec(<span class="str">"UPDATE users SET data=? WHERE id=?"</span>, [json.dumps(data), user_id])
+        send_email(user[<span class="str">'email'</span>], <span class="str">"Data updated"</span>, <span class="str">"Your data was saved."</span>)
+        <span class="kw">return</span> <span class="str">"ok"</span>
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        log_error(e)
+        <span class="kw">return</span> <span class="str">"error"</span>  <span class="cm"># 👈 Silent: caller can't distinguish error types</span></pre>
+
+<p>Your task:</p>
+<ol>
+  <li>Replace string returns with proper error types (define a custom exception)</li>
+  <li>Remove the try/except that swallows all errors — let them propagate or raise specific ones</li>
+  <li>Split the function into separate concerns (data update vs notification) — better locality</li>
+</ol>
+
+<p>Write your solution in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0006-small-functions-vs-deep-modules.html"><strong>Lesson 6</strong></a>, we hit the first major debate: Small Functions (Clean Code) vs Deep Modules (APoSD). This is the single most consequential structural conflict in the canon — and the empirical evidence strongly supports one side.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://martinfowler.com/books/refactoring.html">Fowler, <em>Refactoring</em></a> — Chapter on code smells (divergent change, shotgun surgery)</li>
+  <li><a href="https://en.wikipedia.org/wiki/Code_Complete">McConnell, <em>Code Complete</em></a> — Chapter 8 on defensive programming</li>
+  <li><a href="https://www.oreilly.com/library/view/working-effectively-with/0131177052/">Feathers, <em>Working Effectively with Legacy Code</em></a> — Chapter on breaking dependencies</li>
+  <li><a href="https://www.python.org/dev/peps/pep-0008/">PEP 8 — Style Guide for Python Code</a> — naming conventions (the most widely adopted style guide)</li>
+</ul>
+
+<div class="nav">
+  <a href="0004-separation-of-concerns-coupling-cohesion.html">← Lesson 4</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0006-small-functions-vs-deep-modules.html">Lesson 6 →</a>
+</div>
+
+</body>
+</html>

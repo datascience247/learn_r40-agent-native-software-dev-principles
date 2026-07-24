@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: Writing Constraint-Anchored Rules</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent2);
+    color: var(--accent2);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent2);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent3);
+    border-left: 4px solid var(--accent3);
+  }
+
+  .callout.exercise h3 { color: var(--accent3); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  .example-box {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+  }
+
+  .example-box .bad { color: var(--error); }
+  .example-box .good { color: var(--accent3); }
+
+  .transform-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+  }
+
+  .transform-table th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: left;
+    padding: 0.5rem 1rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .transform-table td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-alt);
+  }
+
+  .transform-table td:first-child {
+    width: 38%;
+    border-radius: 8px 0 0 8px;
+  }
+
+  .transform-table td:nth-child(2) {
+    width: 4%;
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--accent2);
+    background: transparent;
+    border: none;
+    padding: 0.5rem;
+  }
+
+  .transform-table td:last-child {
+    width: 58%;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .transform-table .verdict {
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+  }
+
+  .transform-table .verdict.fail { color: var(--error); }
+  .transform-table .verdict.pass { color: var(--accent3); }
+
+  .transform-table h4 {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.9rem;
+  }
+
+  .transform-table td pre {
+    margin: 0;
+    font-size: 0.8rem;
+    background: var(--bg-code);
+  }
+
+  @media (max-width: 600px) {
+    .transform-table,
+    .transform-table tbody,
+    .transform-table tr,
+    .transform-table td {
+      display: block;
+    }
+    .transform-table tr {
+      margin-bottom: 1rem;
+    }
+    .transform-table td {
+      width: 100% !important;
+      border-radius: 8px;
+    }
+    .transform-table td:nth-child(2) {
+      font-size: 1rem;
+      padding: 0.25rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Lesson 13: Writing Constraint-Anchored Rules</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 13 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>You now understand the design principles, the debates, the agent-native translation, and the proposed doctrine. The final skill: encoding all of that as <strong>crisp, constraint-anchored rules</strong> that a fresh-context agent can follow without ambiguity. This is the constraint-anchored rule format format from the coding agent project.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Transform a prose principle into a "must/must not" rule</li>
+  <li>Test a rule for clarity (would a fresh agent understand it?)</li>
+  <li>Group rules under prime directives</li>
+  <li>Write your own rules for your agent harness</li>
+</ul>
+
+<hr>
+
+<h2>The Format: Constraint-Anchored Rules</h2>
+
+<p>The core insight from constraint-anchored rule format: <strong>rules work best as concise constraints, not prose personas.</strong> Naming specific frameworks over-anchors the model. Instead, use:</p>
+
+<ul>
+  <li><strong>"Must" / "Must not"</strong> — for non-negotiable invariants</li>
+  <li><strong>"Prefer" / "Avoid"</strong> — for defaults that can be overridden</li>
+  <li><strong>"If... then"</strong> — for conditional rules</li>
+</ul>
+
+<h3>Bad (prose, vague):</h3>
+<div class="example-box bad">
+  "The agent should write clean, maintainable code that follows best practices and is easy for other developers to understand."
+</div>
+
+<h3>Good (constraint-anchored, testable):</h3>
+<div class="example-box good">
+  <pre># Depth Rule
+Must not use class inheritance hierarchies deeper than 2 levels.
+Prefer composition over inheritance for code reuse.
+
+# Testing Rule
+Must execute the test suite after every logical edit.
+Must not mark a task complete without executable proof of success.</pre>
+</div>
+
+<p>The difference: the second version gives a clear, binary signal. Did the agent follow the rule or not? There's no ambiguity about "best practices."</p>
+
+<h2>Rule-Writing Heuristics</h2>
+
+<p>When converting a principle into a rule, apply these four tests:</p>
+
+<ol>
+  <li><strong>The Fresh-Context Test:</strong> Would a fresh-context agent understand exactly what to do? Or is there room for interpretation?</li>
+  <li><strong>The Binary Test:</strong> Can you determine, after the fact, whether the rule was followed? If not, it's not a rule — it's advice.</li>
+  <li><strong>The Token Test:</strong> Is the rule as concise as possible? Every extra word consumes context budget.</li>
+  <li><strong>The Conflict Test:</strong> Does this rule conflict with another rule you have? If so, which takes priority?</li>
+</ol>
+
+<div class="callout info">
+  <strong>Example of the Fresh-Context Test:</strong> "Prefer deep modules" fails the test — what's a deep module? How deep? The invariant version passes: "Target 200-400 LOC per file, with a small public interface and significant hidden implementation." An agent can work with that.
+</div>
+
+<h2>From Principle to Rule: Transformations</h2>
+
+<p>Let's transform some principles we've covered — from vague prose to crisp rules:</p>
+
+<table class="transform-table">
+  <thead>
+    <tr>
+      <th>Prose Principle</th>
+      <th></th>
+      <th>Constraint Rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <h4>"Hide information that's likely to change."</h4>
+        <p class="verdict fail">❌ Fails Fresh-Context Test: What counts as "likely to change"?</p>
+      </td>
+      <td>→</td>
+      <td>
+        <pre>Must expose only the minimum interface needed by callers.
+Must hide database schemas, file formats, and
+third-party API details behind abstraction boundaries.</pre>
+        <p class="verdict pass">✅ Passes: Clear what to hide, what to expose.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <h4>"Fail gracefully."</h4>
+        <p class="verdict fail">❌ Fails Binary Test: Does "gracefully" mean returning null? Logging? Retrying?</p>
+      </td>
+      <td>→</td>
+      <td>
+        <pre>Must raise a typed exception at every failure boundary.
+Must not return empty values or false on failure.
+Must log the failing inputs with every error.</pre>
+        <p class="verdict pass">✅ Passes: Binary, testable, unambiguous.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Prime Directives and Rule Groups</h2>
+
+<p>When you have many rules, group them under <strong>prime directives</strong> — short, memorable headings that help the agent organize the rules in its attention. The source doctrine uses this structure:</p>
+
+<pre><span class="hl"># Base Craft Philosophy</span>
+
+<span class="cm">## Invariants (always enforce)</span>
+I-1: [Locality] Must keep related logic in one file (200-400 LOC).
+I-2: [Explicitness] Must declare all dependencies explicitly.
+...
+
+<span class="cm">## Preferences (override by mode/project)</span>
+P-1: [Composition] Prefer composition over inheritance.
+...
+
+<span class="cm">## Handover Protocol</span>
+H-1: [Context Rotation] At 60% utilization, write .agents/handover.md...</pre>
+
+<p>The labels in brackets [Locality], [Explicitness] act as <strong>mnemonic hooks</strong> — they help the agent recall the rule's category even if the exact wording is compressed in attention.</p>
+
+<h2>Common Rule-Writing Mistakes</h2>
+
+<ol>
+  <li><strong>The Essay Rule.</strong> A rule that takes 10 sentences. Break it into sub-rules or lose it entirely. If a rule can't be stated in 2-3 lines, it's too complex.</li>
+
+  <li><strong>The Empty Rule.</strong> "Must write good code." Means nothing. Every rule must be testable.</li>
+
+  <li><strong>The Contradicting Pair.</strong> "Prefer deep modules" + "Functions must be under 20 lines." These directly conflict. Know which wins (or merge them).</li>
+
+  <li><strong>The Over-Specific Rule.</strong> "Must use PostgreSQL for all data storage." This belongs in Layer 2 (domain) or Layer 3 (project), not in the base doctrine.</li>
+
+  <li><strong>The Performance Rule.</strong> "Must optimize for speed." Performance is a constraint, not a design principle. Keep it out of the base doctrine.</li>
+</ol>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Write Three Rules</h3>
+<p>Transform these three prose principles into constraint-anchored rules. Follow the format: Must / Must not / Prefer / Avoid. One or two sentences each.</p>
+
+<ol>
+  <li><strong>Principle:</strong> "A module should have high cohesion and low coupling." (From Lesson 4)</li>
+  <li><strong>Principle:</strong> "Don't repeat yourself, but don't abstract too early either." (From Lesson 7)</li>
+  <li><strong>Principle:</strong> "An agent should be able to understand a module without reading the whole codebase." (From Lesson 10 — Zero-State)</li>
+</ol>
+
+<p><strong>Challenge (optional):</strong> Write a rule of your own — something you wish your agent did differently. Apply the four tests (Fresh-Context, Binary, Token, Conflict) to check its quality.</p>
+
+<p>Write in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>The final lesson: <a href="0014-configuring-your-agent-harness.html"><strong>Lesson 14: Configuring Your Agent Harness</strong></a>. This is the capstone — you design your own layered rule configuration, drawing from everything you've learned.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li>coding agent rule format — the original constraint-anchored rules design decision</li>
+  <li>Research on why standing rules work best as concise constraints</li>
+  <li>Source document — §Operationalization</li>
+</ul>
+
+<div class="nav">
+  <a href="0012-layer-override-matrix.html">← Lesson 12</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0014-configuring-your-agent-harness.html">Lesson 14 →</a>
+</div>
+
+</body>
+</html>

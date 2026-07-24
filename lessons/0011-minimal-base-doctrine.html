@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 11: The Minimal Base Doctrine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--warning);
+    color: var(--warning);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--warning);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent3);
+    border-left: 4px solid var(--accent3);
+  }
+
+  .callout.exercise h3 { color: var(--accent3); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  .rule-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+
+  .rule-card .rule-num {
+    display: inline-block;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-right: 0.5rem;
+  }
+
+  .rule-card.invariant { border-left: 4px solid var(--accent); }
+  .rule-card.invariant .rule-num { border-color: var(--accent); color: var(--accent); }
+  .rule-card.override { border-left: 4px solid var(--accent2); }
+  .rule-card.override .rule-num { border-color: var(--accent2); color: var(--accent2); }
+  .rule-card.handover { border-left: 4px solid var(--accent3); }
+  .rule-card.handover .rule-num { border-color: var(--accent3); color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 11: The Minimal Base Doctrine</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 11 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>This is the moment everything has been building toward. The source document proposes a concrete, constraint-anchored ruleset for Layer 1 (the base craft philosophy). This is the <strong>minimal viable doctrine</strong> — the smallest set of rules that produces senior-engineer behavior from an agent.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Recite the 6 non-negotiable invariants from memory</li>
+  <li>Explain why each one exists and which lessons it came from</li>
+  <li>Understand the 3 overridable preferences and when they might be overridden</li>
+  <li>Know the handover protocol for context rotation</li>
+</ul>
+
+<hr>
+
+<h2>The System Prompt Directive</h2>
+
+<p>Below is the complete Layer-1 Base Craft Philosophy, as proposed by the source document. It's designed to fit into an always-on system instruction or a root-level <code>AGENTS.md</code> file. It's written in the constraint-anchored format (per constraint-anchored rule format): <strong>"must"</strong> and <strong>"must not"</strong> for invariants, <strong>"prefer"</strong> for overridable rules.</p>
+
+<pre><span class="hl">Layer-1 Base Craft Philosophy: Core Operational Constraints</span>
+
+The agent must operate as an opinionated, senior-level software engineer.
+The agent must prioritize architectural simplicity, low coupling, high locality,
+and explicit contracts. The agent must design all code under the assumption
+that a fresh-context agent with zero historical memory will read and maintain it.</pre>
+
+<h2>The 6 Non-Negotiable Invariants</h2>
+
+<p>These rules are <strong>always enforced</strong> — no layer below can override them.</p>
+
+<div class="rule-card invariant">
+  <span class="rule-num">I-1</span>
+  <strong>Locality of Code.</strong> Keep related execution logic within a single file. Do not split functions into micro-methods under 10 lines of code unless they represent pure, reusable mathematical operations. Target Ousterhout's "Deep Module" standard (200-400 lines of code per file) to minimize file fragmentation and call-graph indirection.
+  <br><span class="tag consensus">Source:</span> Lessons 3, 6 — Deep Modules, Hatton's curve
+</div>
+
+<div class="rule-card invariant">
+  <span class="rule-num">I-2</span>
+  <strong>Complete Contract Explicitness.</strong> All dependency linkages, data schemas, and environment boundaries must be explicitly declared in code. Must not use dynamic metaprogramming, magic dynamic imports, or global implicit states.
+  <br><span class="tag consensus">Source:</span> Lessons 3, 9 — Information Hiding, Implicit Conventions trap
+</div>
+
+<div class="rule-card invariant">
+  <span class="rule-num">I-3</span>
+  <strong>Defensive Error Boundaries.</strong> Every execution boundary must actively catch, translate, and propagate errors. Must not allow exceptions to fail silently or return empty values. If a failure occurs, the agent must ensure the system fails loudly and immediately at the boundary.
+  <br><span class="tag consensus">Source:</span> Lesson 5 — Error Handling, Fail Loudly
+</div>
+
+<div class="rule-card invariant">
+  <span class="rule-num">I-4</span>
+  <strong>Inline Abstraction Documentation.</strong> Every public method and class must include a concise, structured docstring defining: (1) its single unified purpose, (2) precise input-output types, (3) potential exception paths, and (4) structural side effects.
+  <br><span class="tag consensus">Source:</span> Lessons 8, 9 — Comments as essential design record
+</div>
+
+<div class="rule-card invariant">
+  <span class="rule-num">I-5</span>
+  <strong>Direct Interface Targeting.</strong> The agent must interact with modules purely through their public interface APIs. Must not bypass abstractions to edit private implementations unless the public interface is proven inadequate.
+  <br><span class="tag consensus">Source:</span> Lesson 3 — Information Hiding, Deep Modules
+</div>
+
+<div class="rule-card invariant">
+  <span class="rule-num">I-6</span>
+  <strong>Independent Programmatic Verification.</strong> The agent must verify every code change using automated tests. The agent must execute the project's test suite immediately after any logical edit. Must not declare a task complete without executable proof of success.
+  <br><span class="tag consensus">Source:</span> Lesson 10 — Closed-Loop Quality Gating
+</div>
+
+<h2>The 3 Default-but-Overridable Preferences</h2>
+
+<p>These rules are the <strong>default</strong> — but can be overridden by Layer 2 (Domain), Layer 3 (Project), or Layer 4 (Mode). For example, a Spike mode may relax P-1.</p>
+
+<div class="rule-card override">
+  <span class="rule-num">P-1</span>
+  <strong>Favor Composition.</strong> Use delegated composition and simple interfaces to reuse behavior. Must not use class inheritance hierarchies unless representing a stable, polymorphic domain relationship.
+  <br><span class="tag consensus">Source:</span> Lesson 8 — DIT correlates with defects
+</div>
+
+<div class="rule-card override">
+  <span class="rule-num">P-2</span>
+  <strong>Avoid Premature Abstraction.</strong> Prefer duplication over unverified abstractions. Must maintain duplicate code blocks until at least three distinct use cases are implemented.
+  <br><span class="tag consensus">Source:</span> Lesson 7 — Rule of Three, Wrong Abstraction
+</div>
+
+<div class="rule-card override">
+  <span class="rule-num">P-3</span>
+  <strong>Continuous State Externalization.</strong> During multi-step tasks, maintain a root-level progress log (progress.md). Update it at the end of each logical step to preserve operational state outside the conversation history.
+  <br><span class="tag consensus">Source:</span> Lesson 10 — State Externalization
+</div>
+
+<h2>The Handover Protocol</h2>
+
+<p>When context utilization reaches 60-65%, the agent must execute a structured handover (per Lesson 10, principle 5). The source document provides the exact schema:</p>
+
+<div class="rule-card handover">
+  <span class="rule-num">H-1</span>
+  <strong>Context Rotation Handover</strong>
+  <br>Write to <code>.agents/handover.md</code> with:
+  <pre>Dispatch-ID: [Active-Dispatch-UUID]
+Context Used: [Current-Usage]%
+
+Completed Work
+- [Detail of completed sub-task 1]
+- [Detail of completed sub-task 2]
+
+Remaining Tasks
+- [Detail of remaining sub-task 1]
+- [Detail of remaining sub-task 2]
+
+Next Steps for Incoming Context
+- [Immediate step 1 with file paths, active PIDs, and ports]
+- [Immediate step 2 with concrete target files]</pre>
+  Then trigger session reset and reload handover as first user turn.
+</div>
+
+<h2>Why These 10 Rules?</h2>
+
+<p>The doctrine is small by design. Every rule had to pass three tests:</p>
+
+<ol>
+  <li><strong>High leverage:</strong> Does this rule prevent a common, costly failure mode?</li>
+  <li><strong>Agent-specific:</strong> Is this rule <em>more</em> important for agents than for humans?</li>
+  <li><strong>Testable:</strong> Can we verify whether the rule was followed?</li>
+</ol>
+
+<p><strong>What got cut:</strong> Many principles we covered didn't make the cut:</p>
+<ul>
+  <li>Naming conventions — too context-dependent, hard to enforce as a rule</li>
+  <li>DRY vs duplication — covered by P-2 (Rule of Three) implicitly</li>
+  <li>TDD — the evidence says the sequence doesn't matter; I-6 covers testing</li>
+  <li>DDD — too domain-specific for Layer 1; belongs in Layer 2</li>
+  <li>Separation of concerns — implicitly enforced by I-1 (locality) and I-5 (interface targeting)</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Design principle:</strong> The doctrine is 10 rules because research (context research/6-turn decay) suggests that more than ~10 standing rules degrade attention and get dropped. Less is more. Every additional rule dilutes the ones that matter.
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Memory Recall</h3>
+<p>Without looking at the lesson above, write down the 6 invariants (I-1 through I-6) from memory. Just the one-liner for each is fine.</p>
+
+<p>Then check your recall against the lesson. Which ones did you miss or confuse? That tells you which concepts need more reinforcement.</p>
+
+<p>Write your attempt in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0012-layer-override-matrix.html"><strong>Lesson 12</strong></a>, we cover the Layer Override Matrix — how the base doctrine interacts with domain packs, project conventions, and operational modes (spike vs production). This is the protocol for resolving conflicts between layers.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li>Source document — §Operationalization and The Minimal Base Doctrine</li>
+  <li>coding agent rule format — on constraint-anchored rules format </li>
+  <li>coding agent context research — on standing rule decay and context limits</li>
+</ul>
+
+<div class="nav">
+  <a href="0010-agent-specific-principles.html">← Lesson 10</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0012-layer-override-matrix.html">Lesson 12 →</a>
+</div>
+
+</body>
+</html>

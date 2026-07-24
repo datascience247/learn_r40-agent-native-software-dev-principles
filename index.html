@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent-Native Software Design Doctrine — Full Course</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent2);
+    color: var(--accent2);
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  p { margin-bottom: 1rem; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .module-grid {
+    display: grid;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .lesson-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    transition: border-color 0.15s;
+  }
+
+  .lesson-card:hover {
+    border-color: var(--accent);
+  }
+
+  .lesson-card .num {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.3rem;
+  }
+
+  .lesson-card h4 {
+    font-size: 1rem;
+    margin: 0.2rem 0 0.3rem 0;
+  }
+
+  .lesson-card h4 a {
+    color: var(--text);
+  }
+
+  .lesson-card h4 a:hover {
+    color: var(--accent);
+  }
+
+  .lesson-card .goal {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .lesson-card .tags {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 500;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .module-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.6rem;
+    border-radius: 4px;
+    background: var(--bg-alt);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .module-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0 0 1rem 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .meta-info {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 2rem 0;
+  }
+
+  .meta-info h3 { margin-top: 0; }
+  .meta-info ul { margin: 0.5rem 0 0 1.25rem; }
+  .meta-info li { margin-bottom: 0.3rem; font-size: 0.9rem; }
+
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<h1>Agent-Native Software Design Doctrine</h1>
+<p class="subtitle">A 14-lesson course on engineering philosophy for AI coding agents</p>
+
+<div class="meta-info">
+  <h3>About This Course</h3>
+  <p>How should an AI coding agent <em>think</em> about software design? This course distills the validated canon of software engineering — from Brooks to Ousterhout, Parnas to Metz — and translates it for a world where the author and maintainer are both LLM agents with fresh, limited context.</p>
+  <p>You'll learn the core principles, the genuine disagreements between authorities, the agent-native translation of classical ideas, and how to encode it all as crisp, constraint-anchored rules for your own coding agent.</p>
+  <ul>
+    <li><strong>14 lessons</strong> across 6 modules</li>
+    <li>Each lesson: ~15-30 minutes + an exercise</li>
+    <li>Designed for dark mode, printable, with citations to real sources</li>
+    <li>No prior software design knowledge required</li>
+  </ul>
+</div>
+
+<!-- Module I -->
+<div class="module-header">
+  <span class="module-badge">Module I</span>
+  <h2>Foundations</h2>
+</div>
+<p class="module-desc">Why any of this matters — the fundamental problem that software design solves, and why an agent needs a design philosophy at all.</p>
+
+<div class="module-grid">
+  <div class="lesson-card">
+    <span class="num">Lesson 1</span>
+    <h4><a href="lessons/0001-why-software-design-matters-for-agents.html">Why Software Design Matters — Even for Agents</a></h4>
+    <p class="goal">Understand the hidden tax of complexity, why a generic agent writes tasteless code, and the four-layer model for agent rules.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+      <span class="tag empirical">Empirical</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 2</span>
+    <h4><a href="lessons/0002-what-is-good-software-design.html">What Is "Good" Software Design?</a></h4>
+    <p class="goal">Establish the four dimensions of design quality, the trade-off mindset, and the evidence-tagging system used throughout the course.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+</div>
+
+<!-- Module II -->
+<div class="module-header">
+  <span class="module-badge">Module II</span>
+  <h2>Core Principles</h2>
+</div>
+<p class="module-desc">The knowledge — the fundamental principles that almost everyone agrees on, backed by evidence and decades of practice.</p>
+
+<div class="module-grid">
+  <div class="lesson-card">
+    <span class="num">Lesson 3</span>
+    <h4><a href="lessons/0003-complexity-information-hiding.html">Complexity Management &amp; Information Hiding</a></h4>
+    <p class="goal">Parnas' information hiding principle, Ousterhout's deep modules, and why hiding complexity is the most important thing a designer does.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 4</span>
+    <h4><a href="lessons/0004-separation-of-concerns-coupling-cohesion.html">Separation of Concerns, Coupling &amp; Cohesion</a></h4>
+    <p class="goal">The structural metrics that predict defect rates — CBO, LCOM, and the coupling/cohesion spectrum with empirical evidence.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+      <span class="tag empirical">Empirical</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 5</span>
+    <h4><a href="lessons/0005-locality-naming-error-handling.html">Locality, Naming &amp; Error Handling</a></h4>
+    <p class="goal">Three practical principles: locality of co-change, the folklore of semantic naming, and failing loudly vs silently.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+      <span class="tag folklore">Folklore</span>
+    </div>
+  </div>
+</div>
+
+<!-- Module III -->
+<div class="module-header">
+  <span class="module-badge">Module III</span>
+  <h2>The Great Debates</h2>
+</div>
+<p class="module-desc">Where the authorities disagree — the genuine fault lines presented as explicit choices with evidence and decision matrices.</p>
+
+<div class="module-grid">
+  <div class="lesson-card">
+    <span class="num">Lesson 6</span>
+    <h4><a href="lessons/0006-small-functions-vs-deep-modules.html">Small Functions vs Deep Modules</a></h4>
+    <p class="goal">The single most consequential structural conflict: Clean Code's tiny functions vs Ousterhout's deep modules. Hatton's empirical curve settles much of the debate.</p>
+    <div class="tags">
+      <span class="tag contested">Contested</span>
+      <span class="tag empirical">Empirical</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 7</span>
+    <h4><a href="lessons/0007-dry-vs-wrong-abstraction.html">DRY vs The Wrong Abstraction</a></h4>
+    <p class="goal">When to eliminate duplication and when to leave it alone — Sandi Metz's argument, the Rule of Three, and the decision matrix.</p>
+    <div class="tags">
+      <span class="tag contested">Contested</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 8</span>
+    <h4><a href="lessons/0008-comments-tdd-inheritance-ddd.html">Comments, TDD, Inheritance, DDD</a></h4>
+    <p class="goal">A survey of four more fault lines: comments as failure vs essential record, TDD evidence, composition over inheritance, and DDD vs simplicity.</p>
+    <div class="tags">
+      <span class="tag contested">Contested</span>
+      <span class="tag empirical">Empirical</span>
+      <span class="tag folklore">Folklore</span>
+    </div>
+  </div>
+</div>
+
+<!-- Module IV -->
+<div class="module-header">
+  <span class="module-badge">Module IV</span>
+  <h2>Agent-Native Translation</h2>
+</div>
+<p class="module-desc">How the canon changes when the author and maintainer are LLM agents with fresh context, attention decay, and no historical memory.</p>
+
+<div class="module-grid">
+  <div class="lesson-card">
+    <span class="num">Lesson 9</span>
+    <h4><a href="lessons/0009-how-agents-read-code-differently.html">How Agents Read Code Differently</a></h4>
+    <p class="goal">The attention budget, lost-in-the-middle, the tool-call tax, and five human-canon principles that actively mislead agents.</p>
+    <div class="tags">
+      <span class="tag empirical">Empirical</span>
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 10</span>
+    <h4><a href="lessons/0010-agent-specific-principles.html">Agent-Specific Principles</a></h4>
+    <p class="goal">Five net-new principles with no human-canon equivalent: zero-state comprehensibility, context isolation, quality gating, state externalization, context rotation.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+</div>
+
+<!-- Module V -->
+<div class="module-header">
+  <span class="module-badge">Module V</span>
+  <h2>The Doctrine</h2>
+</div>
+<p class="module-desc">The actual rules — the proposed minimal base doctrine, its rationale, and how it interacts with other layers of the agent system.</p>
+
+<div class="module-grid">
+  <div class="lesson-card">
+    <span class="num">Lesson 11</span>
+    <h4><a href="lessons/0011-minimal-base-doctrine.html">The Minimal Base Doctrine</a></h4>
+    <p class="goal">The 6 non-negotiable invariants, 3 overridable preferences, and the structured handover protocol — the complete proposed Layer 1 ruleset.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 12</span>
+    <h4><a href="lessons/0012-layer-override-matrix.html">The Layer Override Matrix</a></h4>
+    <p class="goal">How Layer 1 interacts with domain packs (L2), project conventions (L3), and operational modes (L4) — the protocol for resolving conflicts.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+</div>
+
+<!-- Module VI -->
+<div class="module-header">
+  <span class="module-badge">Module VI</span>
+  <h2>Application</h2>
+</div>
+<p class="module-desc">Bringing it all together — the skills to encode principles as rules and to design your own layered agent configuration.</p>
+
+<div class="module-grid">
+  <div class="lesson-card">
+    <span class="num">Lesson 13</span>
+    <h4><a href="lessons/0013-writing-constraint-anchored-rules.html">Writing Constraint-Anchored Rules</a></h4>
+    <p class="goal">The constraint-anchored rule format format, the four tests for rule quality, and the skill of transforming prose principles into crisp "must/must not" rules.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <span class="num">Lesson 14</span>
+    <h4><a href="lessons/0014-configuring-your-agent-harness.html">Configuring Your Agent Harness</a></h4>
+    <p class="goal">The capstone: design your own layered rule configuration — Layer 1 base doctrine, Layer 4 modes, domain packs, project conventions, and delivery format.</p>
+    <div class="tags">
+      <span class="tag consensus">Broad Consensus</span>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<div class="meta-info">
+  <h3>Resources</h3>
+  <ul>
+    <li><a href="RESOURCES.md">Full resource list</a> — books, papers, Wikipedia articles, and communities</li>
+    <li><a href="MISSION.md">Mission statement</a> — the learning goals that drive this course</li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p>Course materials created for <a href="MISSION.md">learning agent-native software design doctrine</a>.</p>
+  <p>All external sources are linked from each lesson. Evidence tags: <span class="tag empirical">Empirical</span> backed by studies, <span class="tag consensus">Broad Consensus</span> widely agreed, <span class="tag contested">Contested</span> authorities disagree, <span class="tag folklore">Folklore</span> commonly repeated but unproven.</p>
+</div>
+
+</body>
+</html>

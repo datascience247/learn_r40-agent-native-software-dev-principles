@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: Comments, TDD, Inheritance, DDD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  .fault-line {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .fault-line h3 { margin-top: 0; color: var(--accent2); }
+  .fault-line .side-a { color: var(--accent); }
+  .fault-line .side-b { color: var(--accent3); }
+  .fault-line .verdict { color: var(--warning); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 8: Comments, TDD, Inheritance, DDD</h1>
+
+<div class="meta">
+  <span class="tag contested">Contested</span>
+  <span class="tag empirical">Empirical</span>
+  <span class="tag folklore">Folklore</span>
+  &nbsp;•&nbsp; Lesson 8 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>This is the survey lesson — four more fault lines in the canon, each presented as a decision point. These are all <span class="tag contested">Contested</span> to varying degrees, with some empirical evidence and plenty of strong opinion.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>State both sides of the comments, TDD, inheritance, and DDD debates</li>
+  <li>Understand the empirical evidence (or lack thereof) for each</li>
+  <li>Choose a side for each based on context</li>
+</ul>
+
+<hr>
+
+<h2>1. Comments: Failure Indicator vs Essential Design Record</h2>
+
+<div class="fault-line">
+<h3>🔹 The Debate</h3>
+
+<p><span class="side-a"><strong>Anti-comment (Clean Code):</strong> "Comments are a failure to express yourself in code."</span> Martin argues that comments rot — they become outdated, misleading, and are used as a crutch for unclear code. The fix is to make the code self-documenting through good naming and structure.</p>
+
+<p><span class="side-b"><strong>Pro-comment (APoSD, practical tradition):</strong> "Comments are essential for recording what code cannot say."</span> Ousterhout argues that code can only express <em>what</em> it does, not <em>why</em> it does it. Design decisions, trade-offs, boundary conditions, and non-obvious constraints cannot be expressed in code syntax. Comments serve as the design record.</p>
+</div>
+
+<p><strong>Evidence:</strong> A large-scale study on Automated Bug-Fixing (ABF) with LLMs (2026, cited in the source document) found that the presence of high-quality code comments <strong>improves bug-fixing accuracy by up to 3×</strong>. Interpretability analyses confirmed that comments detailing method intent and structural constraints are highly effective for LLMs. This is the most directly relevant evidence for agent contexts.</p>
+
+<div class="callout info">
+  <strong>Agent-native take:</strong> This evidence flips the traditional calculus. Human readers might benefit from "self-documenting code" because they can infer intent from context. Agents cannot — they need explicit documentation of contracts, boundaries, and intent. For agents, <strong>comments are not a failure; they're a necessity</strong>.
+</div>
+
+<p><strong>Decision:</strong> Write comments that capture <em>why</em> (design intent, trade-offs, constraints), but keep <em>what</em> and <em>how</em> in the code itself. A good comment is one that would still be true if the implementation changed.</p>
+
+<h2>2. TDD: What the Evidence Actually Shows</h2>
+
+<div class="fault-line">
+<h3>🔹 The Debate</h3>
+
+<p><span class="side-a"><strong>Test-First (XP, Clean Code):</strong> Write the test before the production code. This ensures testability, decoupled design, and gives immediate feedback. The red-green-refactor cycle is a discipline that improves both code quality and design.</span></p>
+
+<p><span class="side-b"><strong>Design-First (traditional):</strong> Design the architecture and interfaces first, then write tests to verify them. TDD encourages a tactical, incremental mindset that works against strategic design. Tests written first may lock in a suboptimal structure.</span></p>
+</div>
+
+<p><strong>Evidence:</strong> The most comprehensive study is the <strong><a href="https://dl.acm.org/doi/10.5555/2554480.2554482">Rafique & Mišić meta-analysis (2013)</a></strong>, which systematically reviewed 27 empirical studies on TDD. Key findings:</p>
+
+<ul>
+  <li>TDD has a <strong>positive effect on external code quality</strong> (fewer defects) — small to moderate effect size</li>
+  <li>TDD has <strong>no statistically significant effect on productivity</strong> — it neither speeds up nor slows down development</li>
+  <li>Critically: <strong>the test-first sequence itself does not matter.</strong> The quality benefits come from the <em>granularity of testing</em> (small, focused tests) and the <em>discipline of testing regularly</em>, not from writing tests before code. Writing tests <em>at the same time</em> or even <em>after</em> code, at the same granularity, produces the same quality improvements.</li>
+</ul>
+
+<div class="callout warning">
+  <strong>What this means:</strong> The "T" in TDD (test-<em>first</em>) is not what matters. What matters is testing at the right granularity, consistently. This is a genuinely surprising finding that contradicts the orthodoxy.
+</div>
+
+<p><strong>Decision:</strong> Test at high granularity and test consistently. Don't fight over whether tests come first or after — the evidence says it doesn't matter. What matters is that they exist, they're focused, and they run frequently.</p>
+
+<h2>3. Inheritance vs Composition</h2>
+
+<div class="fault-line">
+<h3>🔹 The Debate</h3>
+
+<p><span class="side-a"><strong>Inheritance:</strong> "is-a" relationships capture natural taxonomies. Code reuse through inheritance is automatic — child classes get parent behavior for free. Works well for stable, shallow hierarchies (e.g., Shape → Circle, Rectangle).</span></p>
+
+<p><span class="side-b"><strong>Composition:</strong> "has-a" or "uses-a" relationships preserve modular boundaries. Behavior is delegated to helper objects, which can be swapped dynamically. More flexible, but requires more explicit wiring.</span></p>
+</div>
+
+<p><strong>Evidence:</strong> Empirical studies consistently show that <strong>deep inheritance trees correlate with higher defect rates</strong>. The DIT (Depth of Inheritance Tree) metric from <a href="https://ieeexplore.ieee.org/document/295895">Chidamber & Kemerer (1994)</a> predicts defect density: the deeper the tree, the more defects. A change to a base class can cascade through the entire hierarchy in unpredictable ways (the "fragile base class problem").</p>
+
+<p>Additionally, a 2023 static analysis of open-source projects found that test inheritance (inheriting test cases) causes redundant test execution in 40% of projects, accounting for 13% of all test executions — a 14% overhead.</p>
+
+<p><strong>Decision:</strong> Prefer composition as the default. Use inheritance <em>only</em> for stable, shallow (depth ≤ 2) polymorphic interfaces where an immutable base contract genuinely exists. Never use inheritance for code reuse alone — that's what composition is for.</p>
+
+<h2>4. DDD vs Simplicity-First</h2>
+
+<div class="fault-line">
+<h3>🔹 The Debate</h3>
+
+<p><span class="side-a"><strong>Domain-Driven Design (Evans):</strong> Complex business domains require formal modeling with bounded contexts, aggregates, entities, value objects, repositories, and a ubiquitous language shared between developers and domain experts. The investment in modeling pays off when the business rules are intricate and changeable.</span></p>
+
+<p><span class="side-b"><strong>Simplicity-First (YAGNI, pragmatic):</strong> Start with simple data structures and direct logic. Add DDD patterns <em>only when</em> the complexity demands them. Premature domain modeling introduces accidental complexity (layers of abstraction, indirection) before there's evidence you need it.</span></p>
+</div>
+
+<p><strong>Evidence:</strong> Longitudinal studies of software evolution show that <strong>over-engineering abstractions</strong> (building general solutions for hypothetical future needs) is a primary source of architectural technical debt. However, for genuinely complex domains (finance, healthcare, logistics), the lack of formal domain modeling is also a major source of defects. The evidence supports a <strong>contingency approach</strong>: let the domain complexity dictate the modeling depth.</p>
+
+<p><strong>Decision:</strong> Start simple. Add DDD patterns incrementally as the domain reveals its complexity. If you can't name the bounded contexts after 3 months of work, you probably don't need DDD yet. If you can't make a change without breaking three unrelated things, you probably do.</p>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Pick a Side</h3>
+<p>For each fault line, choose a side for an <strong>agent-native codebase</strong> (remembering the agent-specific constraints we've discussed). Justify your choice in one sentence.</p>
+
+<ol>
+  <li><strong>Comments:</strong> Write rich comments OR keep them minimal and make code self-documenting?</li>
+  <li><strong>TDD:</strong> Enforce test-first OR write tests after code, but consistently at high granularity?</li>
+  <li><strong>Inheritance:</strong> Prefer composition OR prefer inheritance for natural taxonomies?</li>
+  <li><strong>DDD:</strong> Use formal domain modeling upfront OR start simple and add patterns as needed?</li>
+</ol>
+
+<p>Write your answers in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>End of Module III</h2>
+
+<p>This is the last lesson in Module III (The Great Debates). From Lesson 9 onward, we shift to <strong>Module IV: Agent-Native Translation</strong> — how the entire canon changes when the author and maintainer are LLM agents.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://github.com/johnousterhout/aposd-vs-clean-code">Ousterhout vs Martin — on comments (they have a specific exchange)</a></li>
+  <li><a href="https://dl.acm.org/doi/10.5555/2554480.2554482">Rafique & Mišić, "The Effects of TDD on External Quality and Productivity" (2013)</a> — the meta-analysis</li>
+  <li><a href="https://en.wikipedia.org/wiki/Composition_over_inheritance">Wikipedia: Composition over Inheritance</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Domain-driven_design">Wikipedia: Domain-Driven Design</a></li>
+  <li><a href="https://ieeexplore.ieee.org/document/295895">Chidamber & Kemerer (1994)</a> — DIT (inheritance depth) and defect correlation</li>
+</ul>
+
+<div class="nav">
+  <a href="0007-dry-vs-wrong-abstraction.html">← Lesson 7</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0009-how-agents-read-code-differently.html">Lesson 9 →</a>
+</div>
+
+</body>
+</html>

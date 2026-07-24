@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: What Is "Good" Software Design?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .dim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+  }
+
+  @media (max-width: 600px) {
+    .dim-grid { grid-template-columns: 1fr; }
+  }
+
+  .dim-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .dim-card h4 { margin-top: 0; color: var(--accent); }
+  .dim-card .short { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .dim-card .long { font-size: 0.9rem; }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 2: What Is "Good" Software Design?</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 2 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>Before we can evaluate design principles, we need a working definition of "good." If we don't know what we're aiming for, we can't judge which rules get us there — and we can't write good rules for an agent.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Name the four dimensions of good software design</li>
+  <li>Explain why trade-offs are inescapable</li>
+  <li>Understand the difference between code that <em>runs</em> and code that <em>survives</em></li>
+  <li>Apply the evidence-tagging system to any design claim</li>
+</ul>
+
+<hr>
+
+<h2>The Four Dimensions</h2>
+
+<p>Every definition of "good software design" reduces to <strong>trade-offs across four dimensions</strong>. If you understand these four, you can evaluate any design principle or rule by asking: <em>which dimension does it optimize, and what does it sacrifice?</em></p>
+
+<p>These dimensions are derived from the <a href="https://en.wikipedia.org/wiki/ISO/IEC_9126">ISO/IEC 9126</a> and <a href="https://en.wikipedia.org/wiki/ISO/IEC_25010">ISO/IEC 25010</a> software quality models, which define maintainability, reliability, usability, and other characteristics. But for our purposes, they compress to these four:</p>
+
+<div class="dim-grid">
+  <div class="dim-card">
+    <h4>1. Correctness</h4>
+    <div class="short">Does it do what it's supposed to?</div>
+    <div class="long">The code produces the right outputs for all valid inputs and handles invalid inputs gracefully. This is the floor — if it's wrong, nothing else matters.</div>
+  </div>
+  <div class="dim-card">
+    <h4>2. Maintainability</h4>
+    <div class="short">Can it be changed safely?</div>
+    <div class="long">When a new feature or bug fix arrives, can a developer (or agent) make the change without breaking unrelated things? Low coupling, high cohesion, and good tests all serve this.</div>
+  </div>
+  <div class="dim-card">
+    <h4>3. Evolvability</h4>
+    <div class="short">Can it grow without collapsing?</div>
+    <div class="long">The system can be extended with new capabilities over time. Many systems that are maintainable day-to-day still can't evolve to meet new requirements because their architecture has painted them into a corner.</div>
+  </div>
+  <div class="dim-card">
+    <h4>4. Comprehensibility</h4>
+    <div class="short">Can someone understand it?</div>
+    <div class="long">A new person (or fresh-context agent) can read the code and grasp what it does, why it does it that way, and where to make changes. This is where the agent-native lens changes things most dramatically.</div>
+  </div>
+</div>
+
+<div class="callout info">
+  <strong>Notice:</strong> Performance (speed, memory) is deliberately not in this list. In most modern systems, performance is a <em>constraint</em> that trades off against these four, not a dimension of <em>design quality</em>. The wrong design can be fast; the right design can be slow. We optimize these four; we <em>constrain</em> performance.
+</div>
+
+<h2>Trade-offs Are Inescapable</h2>
+
+<p>This is the most important thing to internalize in this entire course: <strong>there is no free lunch.</strong></p>
+
+<p>Every design choice optimizes one dimension at the expense of another. For example:</p>
+
+<ul>
+  <li><strong>Copy-pasting code</strong> (hurts maintainability) but <strong>avoids a premature abstraction</strong> (helps evolvability).</li>
+  <li><strong>Deep modules with rich comments</strong> (helps comprehensibility) but <strong>takes more time to write</strong> (costs development speed).</li>
+  <li><strong>Heavy testing discipline</strong> (helps correctness) but <strong>slows down refactoring</strong> (hurts evolvability when tests are brittle).</li>
+</ul>
+
+<p>When authorities disagree (as they do in the debates we'll cover in Module III), it's often because they prioritize different dimensions. Uncle Bob (<a href="https://en.wikipedia.org/wiki/Clean_Code_(Martin_book)">Clean Code</a>) optimizes for <strong>comprehensibility</strong> by tiny humans. Ousterhout (<a href="https://web.stanford.edu/~ouster/cgi-bin/aposd.php">A Philosophy of Software Design</a>) optimizes for <strong>maintainability</strong> and <strong>evolvability</strong> through deep modules. <a href="https://github.com/johnousterhout/aposd-vs-clean-code">Both are right — about their own priorities.</a></p>
+
+<blockquote>
+"The purpose of software engineering is to control complexity, not to create it."
+<strong>— Dr. Pamela Zave</strong>
+</blockquote>
+
+<p>Your job — and your agent's job — is to make the right trade-off <em>for the context you're in</em>. That's the judgment part.</p>
+
+<h2>Code That Runs vs Code That Survives</h2>
+
+<p>There's a vast gulf between code that <em>passes the tests right now</em> and code that <em>can be safely changed six months from now</em>. The first is easy for an LLM to produce. The second requires design philosophy.</p>
+
+<p>Let's see this concretely.</p>
+
+<p><strong>Runs (no philosophy):</strong></p>
+<pre><span class="cm"># A "user manager" that works, barely</span>
+<span class="kw">class</span> Users:
+    <span class="kw">def</span> __init__(self):
+        <span class="hl">self.db = None</span>  <span class="cm"># set up later</span>
+
+    <span class="kw">def</span> <span class="hl">setup</span>(self, conn_string):
+        <span class="hl">self.db</span> = connect(conn_string)
+
+    <span class="kw">def</span> <span class="hl">go</span>(self, action, data):
+        <span class="cm"># do whatever is needed</span>
+        <span class="kw">if</span> action == <span class="str">'save'</span>:
+            self.db.exec(<span class="str">'INSERT INTO users VALUES (?, ?)'</span>, data)
+        <span class="kw">elif</span> action == <span class="str">'load'</span>:
+            <span class="kw">return</span> self.db.query(<span class="str">'SELECT * FROM users WHERE id=?'</span>, data)
+        <span class="kw">elif</span> action == <span class="str">'delete'</span>:
+            self.db.exec(<span class="str">'DELETE FROM users WHERE id=?'</span>, data)
+</pre>
+
+<p><strong>Survives (has taste):</strong></p>
+<pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> <span class="hl">UserRepository</span>(ABC):
+    <span class="str">"""Interface for user persistence. Swap implementations without callers knowing."""</span>
+    @abstractmethod
+    <span class="kw">def</span> save(self, user: dict) -> <span class="hl">None</span>: ...
+
+    @abstractmethod
+    <span class="kw">def</span> get_by_id(self, user_id: str) -> <span class="hl">dict | None</span>: ...
+
+    @abstractmethod
+    <span class="kw">def</span> delete(self, user_id: str) -> <span class="hl">None</span>: ...
+
+<span class="kw">class</span> <span class="hl">SqlUserRepository</span>(UserRepository):
+    <span class="str">"""Postgres-backed implementation of UserRepository."""</span>
+    <span class="kw">def</span> __init__(self, conn_string: str):
+        <span class="hl">self._conn</span> = connect(conn_string)
+
+    <span class="kw">def</span> save(self, user: dict) -> <span class="hl">None</span>:
+        self._conn.exec(<span class="str">'INSERT INTO users VALUES (:id, :name)'</span>, user)
+
+    <span class="kw">def</span> get_by_id(self, user_id: str) -> <span class="hl">dict | None</span>:
+        <span class="kw">return</span> self._conn.query_one(<span class="str">'SELECT * FROM users WHERE id=?'</span>, [user_id])
+
+    <span class="kw">def</span> delete(self, user_id: str) -> <span class="hl">None</span>:
+        self._conn.exec(<span class="str">'DELETE FROM users WHERE id=?'</span>, [user_id])
+</pre>
+
+<p>What's different?</p>
+<ul>
+  <li>The "survives" version <strong>names the abstraction</strong> (<code>UserRepository</code>) — a concept that can be discussed, tested, and swapped</li>
+  <li>It has a <strong>stable interface contract</strong> that implementations must follow</li>
+  <li>The <strong>database connection is explicit</strong> and injected at construction, not set up later</li>
+  <li>Each operation is <strong>a named method</strong>, not a stringly-typed action dispatch</li>
+</ul>
+
+<p>The "runs" version will pass tests. The "survives" version will still be safe to change in a year, after three developers have rotated through the project and the database has been migrated twice. <a href="https://grugbrain.dev/">The Grug Brained Developer</a> would say this is the difference between "making it work" and "making it so you can still make it work later."</p>
+
+<h2>The Evidence Tagging System</h2>
+
+<p>Throughout this course, we'll tag every principle with its evidence bar. This is non-negotiable — the software engineering canon is full of confident claims that collapse under scrutiny, and equally full of underappreciated findings backed by data.</p>
+
+<table style="width:100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.9rem;">
+  <tr style="border-bottom: 1px solid var(--border);">
+    <th style="text-align: left; padding: 0.5rem;">Tag</th>
+    <th style="text-align: left; padding: 0.5rem;">Meaning</th>
+    <th style="text-align: left; padding: 0.5rem;">Example</th>
+  </tr>
+  <tr style="border-bottom: 1px solid var(--border);">
+    <td style="padding: 0.5rem;"><span class="tag empirical">Empirical</span></td>
+    <td style="padding: 0.5rem;">Backed by studies with measured effect sizes</td>
+    <td style="padding: 0.5rem;"><a href="https://en.wikipedia.org/wiki/Coupling_(computer_programming)">CBO</a> correlates with defect density (<a href="https://ieeexplore.ieee.org/document/295895">Chidamber & Kemerer, 1994</a>)</td>
+  </tr>
+  <tr style="border-bottom: 1px solid var(--border);">
+    <td style="padding: 0.5rem;"><span class="tag consensus">Broad Consensus</span></td>
+    <td style="padding: 0.5rem;">Widely agreed across authorities but not rigorously proven</td>
+    <td style="padding: 0.5rem;"><a href="https://en.wikipedia.org/wiki/Information_hiding">Information hiding</a> improves maintainability</td>
+  </tr>
+  <tr style="border-bottom: 1px solid var(--border);">
+    <td style="padding: 0.5rem;"><span class="tag contested">Contested</span></td>
+    <td style="padding: 0.5rem;">Authorities actively disagree</td>
+    <td style="padding: 0.5rem;">Small functions vs deep modules (<a href="https://github.com/johnousterhout/aposd-vs-clean-code">Ousterhout vs Martin</a>)</td>
+  </tr>
+  <tr>
+    <td style="padding: 0.5rem;"><span class="tag folklore">Folklore</span></td>
+    <td style="padding: 0.5rem;">Commonly repeated but lacking evidence</td>
+    <td style="padding: 0.5rem;">Self-documenting code eliminates the need for comments</td>
+  </tr>
+</table>
+
+<div class="callout warning">
+  <strong>Never present opinion as fact.</strong> If a widely-repeated design rule has no empirical backing, that doesn't mean it's wrong — it means we should hold it lightly and be ready to override it when better evidence or a conflicting priority emerges. Your agent should have the same epistemic humility.
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Map These Definitions</h3>
+<p>Below are three well-known definitions of "good design" from different authors. For each one:</p>
+<ol>
+  <li>Which of the four dimensions does it prioritize?</li>
+  <li>Which dimension does it sacrifice or ignore?</li>
+  <li>What trade-off is the author implicitly making?</li>
+</ol>
+
+<p><strong>A.</strong> "Good design is when every function does exactly one thing, and you can read the code top-to-bottom like a story." <em>— In the style of Clean Code</em></p>
+<p><strong>B.</strong> "Good design is when the cost of a future change is proportional to the scope of that change, not to the architecture it lives in." <em>— In the style of Ousterhout</em></p>
+<p><strong>C.</strong> "Good design is when you can ship a working feature quickly and iterate based on feedback before over-investing in abstraction." <em>— In the style of YAGNI / pragmatic agile</em></p>
+
+<p>Write your answers in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0003-complexity-information-hiding.html"><strong>Lesson 3</strong></a>, we dive into the first and most fundamental principle: managing complexity through information hiding and deep modules. This is the bedrock that almost everything else builds on.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://en.wikipedia.org/wiki/ISO/IEC_9126">Wikipedia: ISO/IEC 9126 Software Quality Model</a> — the standard quality dimensions</li>
+  <li><a href="https://en.wikipedia.org/wiki/Software_design">Wikipedia: Software Design</a> — overview of the field and its trade-offs</li>
+  <li><a href="https://en.wikipedia.org/wiki/No_Silver_Bullet">Wikipedia: "No Silver Bullet" — Fred Brooks (1987)</a> — essential vs accidental complexity</li>
+  <li><a href="https://web.stanford.edu/~ouster/cgi-bin/aposd.php">Ousterhout, <em>A Philosophy of Software Design</em></a> — Chapters 1–2 on complexity</li>
+  <li><a href="https://github.com/johnousterhout/aposd-vs-clean-code">Ousterhout vs Martin — direct discussion of their disagreements</a></li>
+</ul>
+
+<div class="nav">
+  <a href="0001-why-software-design-matters-for-agents.html">← Lesson 1</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0003-complexity-information-hiding.html">Lesson 3 →</a>
+</div>
+
+</body>
+</html>

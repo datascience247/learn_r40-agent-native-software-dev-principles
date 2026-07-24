@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Why Software Design Matters — Even for Agents</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  img.figure {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 1.5rem 0;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Lesson 1: Why Software Design Matters — Even for Agents</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  <span class="tag empirical">Empirical</span>
+  &nbsp;•&nbsp; Lesson 1 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>You're here because you want to write rules for a coding agent — rules that make it produce code with <em>taste</em>. But before we can talk about rules, we need to talk about <strong>why</strong> software design philosophy even matters. What problem is it solving? And does that problem change when the author is an LLM?</p>
+
+<p>This lesson sets the foundation for everything that follows. By the end, you'll understand:</p>
+<ul>
+  <li>The one real enemy of all software projects (it's not bugs)</li>
+  <li>Why a "generic" agent writes code that works but lacks judgment</li>
+  <li>The four-layer model for agent rules</li>
+  <li>What "good" vs "tasteless" code looks like in practice</li>
+</ul>
+
+<hr>
+
+<h2>The Hidden Tax of Complexity</h2>
+
+<p>In 1975, Fred Brooks wrote <em>The Mythical Man-Month</em> (<a href="https://en.wikipedia.org/wiki/The_Mythical_Man-Month">Wikipedia</a>) and introduced an idea that has never been seriously disputed: <strong>complexity is the dominant challenge in software.</strong> In his 1987 essay <a href="https://en.wikipedia.org/wiki/No_Silver_Bullet">"No Silver Bullet"</a>, he elaborated:</p>
+
+<p><strong>Essential complexity</strong> — the inherent difficulty of the problem you're solving. A flight simulator is harder to build than a to-do list app. You can't make essential complexity go away; you can only decide <em>whether</em> to take on that problem.</p>
+
+<p><strong>Accidental complexity</strong> — the difficulty you add through your choice of tools, architecture, and design. You chose a complicated framework? That's accidental. Your module structure is a maze? Accidental. You wrote clever one-liners nobody can follow? Accidental.</p>
+
+<blockquote>
+"The hardest single part of building a software system is deciding precisely what to build. No other part of the conceptual work is as difficult as establishing the detailed technical requirements."
+<strong>— Fred Brooks, "No Silver Bullet" (1987)</strong>
+</blockquote>
+
+<p><a href="https://grugbrain.dev/">The Grug Brained Developer</a> puts it more bluntly: "The biggest problem in programming is not thinking about the problem, but thinking about the code. The more code you write, the more you have to think about. The more you have to think about, the dumber you get." This captures the same truth — complexity is a tax on cognition — but from a different angle.</p>
+
+<p>What Brooks didn't fully anticipate: <strong>the problem compounds when the reader is not a human but a fresh-context LLM.</strong> Every accidental complexity is multiplied by the agent's limited attention budget.</p>
+
+<div class="callout info">
+  <strong>Key insight for agents:</strong> An LLM agent working with 2-4K of effective context cannot hold a complex call graph in working memory. Every layer of indirection, every tangled dependency, every piece of accidental complexity <em>directly reduces</em> the agent's ability to reason about the code. The cost of complexity is <em>higher</em> for an agent than for a human.
+</div>
+
+<h2>State-Space Explosions</h2>
+
+<p>Here's the empirical evidence that complexity is not just an aesthetic preference. As a system grows in complexity, the number of possible states grows <strong>non-linearly</strong>. More states means more things can go wrong, and more things you (or your agent) must hold in mind to reason about correctness.</p>
+
+<p>Les Hatton's research (<a href="https://leshatton.org/wp-content/uploads/2017/05/SEC-08-1997.pdf">"The Theory of Relative Defect Proneness", 1997</a>) showed a direct relationship between component size and defect density. The curve below is the canonical finding:</p>
+
+<pre>
+High ^
+     |  =================
+     | /                 \          <- Logarithmic Growth (Internal Complexity)
+D    |/                   \
+e    |                     \
+f    |                      \
+e    |                       \
+c    |                        \
+t    |                         \
+     |                          \
+D    |                           ================
+e    |                                           \
+n    |                                            \  <- Sweet Spot (200-400 LOC)
+s    |                                             \
+i    |                                              \
+t    |                                               ===============
+y    |                                                              \
+     |   Interface Faults Dominant                                   \
+Low  +----------------------------------------------------------------------->
+     0 LOC                      200 LOC                   400 LOC      1000 LOC
+                                PHYSICAL COMPONENT SIZE (SLOC)
+</pre>
+
+<p>This curve tells us something counterintuitive: <strong>very small components are more defect-prone</strong> than medium-sized ones. Why? Because the <em>interfaces between components</em> are where bugs concentrate. Chop a system into tiny pieces and you get lots of interfaces — lots of places for things to go wrong.</p>
+
+<p>We'll spend a whole lesson on this curve later (<a href="0006-small-functions-vs-deep-modules.html">Lesson 6</a>). For now, just absorb: <strong>design decisions have measurable consequences on defect rates.</strong></p>
+
+<h2>A Generic Agent Produces Tasteless Code</h2>
+
+<p>What happens when you give an LLM a coding task with no design philosophy? It produces code that:</p>
+
+<ul>
+  <li><strong>Runs</strong> — it passes the obvious tests</li>
+  <li><strong>Has no character</strong> — it's a mush of mixed conventions, inconsistent decomposition, and whatever the training data most commonly produced for similar prompts</li>
+  <li><strong>Is hard to extend</strong> — because there's no guiding principle behind the structure</li>
+</ul>
+
+<p>Let's look at an example. Both snippets below are valid Python that solves the same problem: process a list of orders and generate invoices.</p>
+
+<p><strong>Before (tasteless):</strong></p>
+
+<pre><span class="cm"># No design philosophy — just whatever worked</span>
+def process(orders):
+    r = []
+    for o in orders:
+        if o[<span class="str">'status'</span>] == <span class="str">'confirmed'</span>:
+            t = o[<span class="str">'total'</span>] * 0.1
+            d = o[<span class="str">'total'</span>] * 0.05 if o[<span class="str">'loyalty'</span>] else 0
+            inv = {<span class="str">'order_id'</span>: o[<span class="str">'id'</span>], <span class="str">'amount'</span>: o[<span class="str">'total'</span>] + t - d, <span class="str">'tax'</span>: t, <span class="str">'discount'</span>: d}
+            r.append(inv)
+    return r
+</pre>
+
+<p><strong>After (has taste — guided by a philosophy):</strong></p>
+
+<pre><span class="cm"># Each function has one clear responsibility.
+# The module hides calculation details behind a small interface.</span>
+def generate_invoices(orders: list) -> list:
+    <span class="str">"""Generate final invoices for all confirmed orders."""</span>
+    return [<span class="hl">_build_invoice</span>(o) for o in orders if _is_eligible(o)]
+
+def _is_eligible(order: dict) -> bool:
+    <span class="str">"""An order is eligible if it's confirmed and has a positive total."""</span>
+    return order.get(<span class="str">'status'</span>) == <span class="str">'confirmed'</span> and order.get(<span class="str">'total'</span>, 0) > 0
+
+def <span class="hl">_compute_tax</span>(total: float) -> float:
+    <span class="str">"""Standard 10% tax rate."""</span>
+    return total * 0.10
+
+def <span class="hl">_compute_discount</span>(total: float, is_loyalty: bool) -> float:
+    <span class="str">"""5% loyalty discount for eligible customers."""</span>
+    return total * 0.05 if is_loyalty else 0.0
+
+def _build_invoice(order: dict) -> dict:
+    tax = _compute_tax(order[<span class="str">'total'</span>])
+    discount = _compute_discount(order[<span class="str">'total'</span>], order.get(<span class="str">'loyalty'</span>, False))
+    return {
+        <span class="str">'order_id'</span>: order[<span class="str">'id'</span>],
+        <span class="str">'amount'</span>: order[<span class="str">'total'</span>] + tax - discount,
+        <span class="str">'tax'</span>: tax,
+        <span class="str">'discount'</span>: discount,
+    }
+</pre>
+
+<p>What changed?</p>
+<ul>
+  <li>Functions have single responsibilities (Separation of Concerns — <a href="0004-separation-of-concerns-coupling-cohesion.html">Lesson 4</a>)</li>
+  <li>The public interface is narrow — a client just calls <code>generate_invoices(orders)</code> (Information Hiding — <a href="0003-complexity-information-hiding.html">Lesson 3</a>)</li>
+  <li>Calculation details are hidden behind named functions (Deep Module thinking — <a href="0006-small-functions-vs-deep-modules.html">Lesson 6</a>)</li>
+  <li>There's a docstring on every public function (not all doctrines agree — we'll debate comments in <a href="0008-comments-tdd-inheritance-ddd.html">Lesson 8</a>)</li>
+</ul>
+
+<p>The second snippet wasn't produced by accident. It came from a <em>design philosophy</em> that the author had internalized. That's what we're building for your agent.</p>
+
+<h2>The Four-Layer Model</h2>
+
+<p>The source document (our source text) proposes a layered architecture for agent rules. Think of it like an operating system — each layer builds on the one below, and higher layers can override lower ones:</p>
+
+<pre>
+       <span class="hl">HIGH PRECEDENCE</span>
+       +------------------------------------+
+       |  Layer 4: Operational Mode         |  (Spike vs Production)
+       +-----------------+------------------+
+                         | Overrides
+       +-----------------v------------------+
+       |  Layer 3: Project Conventions      |  (Repo-specific rules)
+       +-----------------+------------------+
+                         | Overrides
+       +-----------------v------------------+
+       |  Layer 2: Domain Expertise Packs   |  (e.g., React, Go backend)
+       +-----------------+------------------+
+                         | Overrides
+       +-----------------v------------------+
+       |  Layer 1: Base Craft Philosophy    |  <span class="hl">← We are here</span>
+       +------------------------------------+
+       <span class="hl">LOW PRECEDENCE</span>
+</pre>
+
+<p>This course is about <strong>Layer 1</strong> — the base craft philosophy. It's the engineering judgment that's <em>always on</em>, regardless of what you're building or how careful you need to be. It's the taste that a senior engineer carries with them into any codebase.</p>
+
+<p>The other layers matter, but they're future topics (we'll touch on Layer 4 in <a href="0012-layer-override-matrix.html">Lesson 12</a>). For now, just know the stack exists — and we're starting at the bottom.</p>
+
+<h2>A Note on Evidence</h2>
+
+<p>Throughout this course, we'll tag every principle with its evidence bar. This is crucial because the software engineering canon is full of strongly held opinions that have never been tested. You need to know what's backed by data and what's just influential intuition.</p>
+
+<ul>
+  <li><span class="tag empirical">Empirical</span> — Backed by studies with measurable effect sizes</li>
+  <li><span class="tag consensus">Broad Consensus</span> — Widely agreed across authorities but not rigorously proven</li>
+  <li><span class="tag contested">Contested</span> — Authorities actively disagree; we'll surface both sides</li>
+  <li><span class="tag folklore">Folklore</span> — Commonly repeated but lacking evidence</li>
+</ul>
+
+<p>This tagging is itself a principle from the source document. <strong>We should never present opinion as fact.</strong></p>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Spot the Difference</h3>
+<p>Look at the two code snippets above again. Write down (in NOTES.md, or just in your head):</p>
+<ol>
+  <li>What are three specific differences between the "tasteless" and "tasty" versions?</li>
+  <li>If an agent was reading the "tasteless" version and needed to add a new feature (e.g., a "free shipping" discount), how many places would it need to change?</li>
+  <li>If an agent was reading the "tasty" version for the same feature change, how many places would it need to change?</li>
+</ol>
+<p><strong>Bonus:</strong> Try to articulate in one sentence what "design philosophy" means to you right now, before we've gone deeper. We'll revisit this at the end of the course.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0002-what-is-good-software-design.html"><strong>Lesson 2</strong></a>, we'll establish a working definition of "good software design" — the four dimensions we'll use to evaluate every principle we encounter.</p>
+
+<p>If you're unclear on anything in this lesson — the four-layer model, the complexity curve, the difference between essential and accidental complexity — <strong>ask now.</strong> These concepts are the scaffolding for every lesson that follows.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> You can ask me follow-up questions about anything in this lesson. I'm your teacher — I can clarify, go deeper, or give more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://en.wikipedia.org/wiki/No_Silver_Bullet">Wikipedia: "No Silver Bullet" — Fred Brooks (1987)</a> — essential vs accidental complexity</li>
+  <li><a href="https://en.wikipedia.org/wiki/The_Mythical_Man-Month">Wikipedia: <em>The Mythical Man-Month</em></a> — overview of Brooks' book</li>
+  <li><a href="https://grugbrain.dev/">The Grug Brained Developer</a> — a humorous but wise take on why complexity kills</li>
+  <li><a href="https://web.stanford.edu/~ouster/cgi-bin/aposd.php">A Philosophy of Software Design — Ousterhout's book page</a></li>
+  <li>The source document — the introduction and §The Distilled Software Engineering Canon</li>
+</ul>
+
+<div class="nav">
+  <span class="disabled">← Previous</span>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0002-what-is-good-software-design.html">Lesson 2 →</a>
+</div>
+
+</body>
+</html>

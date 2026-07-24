@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: How Agents Read Code Differently</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent3);
+    color: var(--accent3);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--accent2); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent3);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+  }
+
+  .comparison-table th {
+    border: 1px solid var(--border);
+    padding: 0.6rem;
+    text-align: left;
+    background: var(--bg-alt);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .comparison-table td {
+    border: 1px solid var(--border);
+    padding: 0.6rem;
+    vertical-align: top;
+  }
+
+  .comparison-table .human { color: var(--accent); }
+  .comparison-table .agent { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 9: How Agents Read Code Differently</h1>
+
+<div class="meta">
+  <span class="tag empirical">Empirical</span>
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 9 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>Everything we've covered so far assumes a <strong>human</strong> reader. This lesson is the pivot: understanding how an LLM agent's reading constraints differ from a human's, and what that means for the design principles we've been studying.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Name the three cognitive constraints that make agents different readers</li>
+  <li>Explain why "self-documenting code" is an attention sink for agents</li>
+  <li>Identify human-canon principles that actively mislead agents</li>
+  <li>Start translating any design principle into agent-native terms</li>
+</ul>
+
+<hr>
+
+<h2>How Human Reading Works</h2>
+
+<p>A human reading code brings a massive amount of implicit context:</p>
+<ul>
+  <li>They know the project history — "this module was a mess, we refactored it last sprint"</li>
+  <li>They know the team conventions — "we always use POST for mutations"</li>
+  <li>They can <em>skim</em> — jumping to the relevant line, ignoring boilerplate</li>
+  <li>They can hold a mental model of ~7 things at once (Miller's Law)</li>
+  <li>They can infer intent from structure, naming, and context</li>
+  <li>They read top-to-bottom, left-to-right, linearly</li>
+</ul>
+
+<h2>How Agent Reading Works</h2>
+
+<p>An LLM agent reading code has a fundamentally different architecture:</p>
+
+<ul>
+  <li><strong>Fresh context every session</strong> — no persistent memory between sessions. Every read is a first read.</li>
+  <li><strong>Attention decay</strong> — the "lost-in-the-middle" phenomenon: information in the middle of a long context is less reliably recalled than information at the start or end.</li>
+  <li><strong>Toroidal attention</strong> — transformer attention scales as O(n²). Doubling context length quadruples compute cost. This creates immense pressure to <em>minimize context size</em>.</li>
+  <li><strong>Effective context window of 2-4K tokens</strong> — despite models supporting 128K or 200K context, dense reasoning quality degrades well before the limit. The reliable "working memory" is much smaller.</li>
+  <li><strong>Tool-call tax</strong> — reading a file is an API call. Each file read appends the full content to the context. Multiple reads fragment attention across competing content.</li>
+  <li><strong>Implicit conventions are invisible</strong> — if a convention (e.g., "all API keys are in vault, never in config") is not written down, the agent cannot know it.</li>
+</ul>
+
+<div class="callout warning">
+  <strong>This changes everything.</strong> Principles optimized for human cognition can be neutral, harmful, or even dangerous when the reader is an agent. We need to re-derive the canon.
+</div>
+
+<h2>The Attention Budget</h2>
+
+<p>Think of an agent's context window as a <strong>budget</strong> measured in tokens. Every tool call, every file read, every line of code shown to the agent spends from this budget. When the budget is exhausted, reasoning quality collapses.</p>
+
+<p>Here's a concrete account of how a single edit task consumes the budget:</p>
+
+<pre>
+<span class="cm"># Agent context budget for "add discount code to checkout"</span>
+
+<span class="hl">System prompt:</span>             ~800  tokens  (rules, persona)
+<span class="hl">User query:</span>                ~100  tokens  (the task)
+<span class="hl">CheckoutForm.tsx:</span>          ~400  tokens  (read file to understand)
+<span class="hl">cartReducer.ts:</span>           ~300  tokens  (read file for state)
+<span class="hl">checkoutApi.ts:</span>            ~350  tokens  (read file for API)
+<span class="hl">Order model:</span>               ~200  tokens  (read file for schema)
+<span class="hl">Agent's output:</span>            ~400  tokens  (the new code)
+<span class="hl">Previous tool outputs:</span>     ~300  tokens  (error messages, logs)
+<span class="hl">───────────────────────────────────────────</span>
+<span class="hl">Total:</span>                     ~2,850 tokens
+</pre>
+
+<p>At 2,850 tokens, the agent is >70% through its effective context. Reading one more file would push it into the zone where attention decays, and reasoning quality drops. This is why <strong>every file read matters</strong>.</p>
+
+<h2>Principles That Change for Agents</h2>
+
+<table class="comparison-table">
+  <tr>
+    <th>Principle</th>
+    <th class="human">Human-Optimized</th>
+    <th class="agent">Agent-Optimized</th>
+  </tr>
+  <tr>
+    <td>Decomposition</td>
+    <td class="human">Tiny functions in separate files for easy scanning</td>
+    <td class="agent">Consolidated deep modules (200-400 LOC) to minimize tool calls</td>
+  </tr>
+  <tr>
+    <td>Naming</td>
+    <td class="human">Highly descriptive, long names for clarity</td>
+    <td class="agent">Concise, consistent names — verbose names waste tokens</td>
+  </tr>
+  <tr>
+    <td>Comments</td>
+    <td class="human">Self-documenting code; comments as failure</td>
+    <td class="agent">Rich structural comments for why and contract boundaries</td>
+  </tr>
+  <tr>
+    <td>Conventions</td>
+    <td class="human">Tribal knowledge, PR discussions, implicit norms</td>
+    <td class="agent">Written down in AGENTS.md or equivalent; programmatically enforced</td>
+  </tr>
+  <tr>
+    <td>Error handling</td>
+    <td class="human">Fail gracefully, handle expected errors</td>
+    <td class="agent">Fail LOUDLY and immediately — agent can't infer from silent failures</td>
+  </tr>
+  <tr>
+    <td>Testing</td>
+    <td class="human">Manual QA, PR review, periodic testing</td>
+    <td class="agent">Continuous automated validation — every change triggers tests</td>
+  </tr>
+</table>
+
+<h2>Human-Canon Principles That Mislead Agents</h2>
+
+<p>Some widely-taught human-canon advice is <strong>actively harmful</strong> for agent readers:</p>
+
+<ol>
+  <li><strong>"Self-documenting code eliminates the need for comments."</strong> — An agent cannot infer <em>why</em> from <em>what</em>. Without comments explaining contract boundaries and design intent, the agent must read the entire implementation to understand behavior — consuming budget on inference rather than action.</li>
+
+  <li><strong>"DRY at all costs."</strong> — A perfectly DRY codebase with shared abstractions requires the agent to trace through layers of indirection to understand a single operation. Two copies of similar code, each self-contained, are easier for an agent to reason about than one shared abstraction with flags.</li>
+
+  <li><strong>"Use dynamic metaprogramming to reduce boilerplate."</strong> — Dynamic imports, monkey-patching, decorators with side effects — these are invisible to an agent reading the code statically. The agent's training data includes dynamic patterns, but it cannot <em>execute</em> them to understand their effect.</li>
+
+  <li><strong>"Names should be as descriptive as possible."</strong> — <code>getTheTotalRevenueForTheCurrentFiscalQuarterExcludingTaxes</code> costs 13 tokens every time it appears. An agent will read this name many times in a session, and the token cost compounds.</li>
+
+  <li><strong>"Trust the implicit convention."</strong> — "We always use the builder pattern for complex objects" means nothing to a fresh-context agent. Every convention must be documented and findable.</li>
+</ol>
+
+<div class="callout info">
+  <strong>The key insight:</strong> The human canon optimizes for <em>first-time readability</em> by a human who brings years of contextual knowledge. The agent-native canon optimizes for <em>zero-context comprehensibility</em> by an entity that has no past and no cultural knowledge.
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Translate a Principle</h3>
+<p>Pick <strong>one</strong> of the following human-canon principles and translate it into an agent-native version. Write both the original and your translation in NOTES.md.</p>
+
+<ol>
+  <li>"A function should do one thing and be under 10 lines."</li>
+  <li>"Comments are a failure of self-documenting code."</li>
+  <li>"Eliminate all code duplication (DRY)."</li>
+  <li>"Fail gracefully — always handle errors and return a sensible default."</li>
+</ol>
+
+<p>For your translation, consider: what does the agent <em>lose</em> if we follow the human version? What does it <em>gain</em> from the agent-native version?</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0010-agent-specific-principles.html"><strong>Lesson 10</strong></a>, we go beyond translation to entirely <strong>new principles</strong> that don't exist in the human canon: zero-state comprehensibility, context isolation, closed-loop quality gating, state externalization, and structured context rotation. These are the net-new ideas for agent-native software.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li>Source document — §Agent-Native Software Engineering section</li>
+  <li>coding agent context research findings — effective context and attention decay (internal docs)</li>
+  <li><a href="https://en.wikipedia.org/wiki/Working_memory">Wikipedia: Working Memory</a> — the human cognitive constraint (contrast with agent)</li>
+  <li><a href="https://grugbrain.dev/">The Grug Brained Developer</a> — "grug not smart enough to hold big picture in head"</li>
+</ul>
+
+<div class="nav">
+  <a href="0008-comments-tdd-inheritance-ddd.html">← Lesson 8</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0010-agent-specific-principles.html">Lesson 10 →</a>
+</div>
+
+</body>
+</html>

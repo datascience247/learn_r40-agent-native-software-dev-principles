@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12: The Layer Override Matrix</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent2);
+    color: var(--accent2);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent2);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent3);
+    border-left: 4px solid var(--accent3);
+  }
+
+  .callout.exercise h3 { color: var(--accent3); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  .layer-stack {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+  }
+
+  .layer-stack th {
+    border: 1px solid var(--border);
+    padding: 0.6rem;
+    text-align: left;
+    background: var(--bg-alt);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .layer-stack td {
+    border: 1px solid var(--border);
+    padding: 0.6rem;
+    vertical-align: top;
+  }
+
+  .layer-stack .l4 { border-left: 4px solid var(--accent2); }
+  .layer-stack .l3 { border-left: 4px solid var(--accent); }
+  .layer-stack .l2 { border-left: 4px solid var(--accent3); }
+  .layer-stack .l1 { border-left: 4px solid var(--warning); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 12: The Layer Override Matrix</h1>
+
+<div class="meta">
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 12 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>The base doctrine from Lesson 11 doesn't exist in isolation. It's Layer 1 of a four-layer stack. This lesson defines <strong>how the layers interact</strong> — which layer wins when they conflict, and the precise protocol for resolving disagreements.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Name the four layers in priority order</li>
+  <li>Explain what each layer can and cannot override</li>
+  <li>Resolve a conflict between base philosophy and spike mode</li>
+  <li>Apply the override matrix to real scenarios</li>
+</ul>
+
+<hr>
+
+<h2>The Four-Layer Stack (Recap)</h2>
+
+<p>From <a href="0001-why-software-design-matters-for-agents.html">Lesson 1</a>, the layer model:</p>
+
+<pre>
+       <span class="hl">HIGHEST PRECEDENCE</span>
+       +------------------------------------+
+       |  Layer 4: Operational Mode         |  Spike / Production / Scrub
+       +-----------------+------------------+
+                         | Overrides when...
+       +-----------------v------------------+
+       |  Layer 3: Project Conventions      |  Repo-specific rules
+       +-----------------+------------------+
+                         | Overrides when...
+       +-----------------v------------------+
+       |  Layer 2: Domain Expertise Packs   |  e.g. React, Go, ML
+       +-----------------+------------------+
+                         | Overrides when...
+       +-----------------v------------------+
+       |  Layer 1: Base Craft Philosophy    |  Always-on engineering judgment
+       +------------------------------------+
+       <span class="hl">LOWEST PRECEDENCE</span>
+</pre>
+
+<p>Each higher layer <strong>can</strong> override lower ones, but only under specific conditions. The rules below define exactly when.</p>
+
+<h2>Override Rules</h2>
+
+<h3>Layer 4 (Mode) vs Layer 1 (Base): Wide but Conditional Override</h3>
+
+<p><strong>Layer 4</strong> is the operational mode — how careful should the agent be? Three modes are typically defined:</p>
+
+<table class="layer-stack">
+  <tr>
+    <th class="l4">Mode</th>
+    <th>Description</th>
+    <th>Override on Layer 1</th>
+  </tr>
+  <tr>
+    <td class="l4">Spike</td>
+    <td>Rapid prototyping, throwaway code, exploring options. Speed prioritized over durability.</td>
+    <td><strong>Partial:</strong> May relax P-1 (composition), P-2 (premature abstraction), and I-4 (inline docs). Must <strong>not</strong> relax I-1 (locality), I-2 (explicitness), I-3 (error handling), I-6 (verification). The prototype must still be safe and verifiable.</td>
+  </tr>
+  <tr>
+    <td class="l4">Production</td>
+    <td>Ship-ready code. Durability prioritized over speed.</td>
+    <td><strong>None.</strong> All Layer 1 rules are locked. Cannot be relaxed.</td>
+  </tr>
+  <tr>
+    <td class="l4">Scrub</td>
+    <td>Audit/refactor existing code, often with different constraints.</td>
+    <td><strong>Partial:</strong> I-6 (testing) may be relaxed if tests don't exist yet (but the agent must flag missing tests). All other invariants remain.</td>
+  </tr>
+</table>
+
+<div class="callout info">
+  <strong>Key principle:</strong> Even in Spike mode, the invariants that protect <em>correctness and safety</em> (I-2 explicitness, I-3 error handling) stay active. Only the invariants that protect <em>long-term maintainability</em> (I-4 docs) can be relaxed. This ensures a spike doesn't become a security incident.
+</div>
+
+<h3>Layer 3 (Project) vs Layer 1 (Base): Local Consistency Override</h3>
+
+<p><strong>Layer 3</strong> represents project-specific conventions. If a codebase has established patterns that conflict with Layer 1, Layer 3 can override — but only for <em>consistency within that codebase</em>.</p>
+
+<table class="layer-stack">
+  <tr>
+    <th>Scenario</th>
+    <th>Override?</th>
+    <th>Rationale</th>
+  </tr>
+  <tr>
+    <td>Legacy codebase uses deep inheritance trees; P-1 (favor composition) would be inconsistent</td>
+    <td><strong>Yes</strong> — P-1 overridden</td>
+    <td>Consistency with existing code > abstract principle. A mixed codebase is harder to understand than a consistently-flawed one.</td>
+  </tr>
+  <tr>
+    <td>Project convention uses 50-line files; I-1 (200-400 LOC) would be inconsistent</td>
+    <td><strong>Yes</strong> — I-1 overridden</td>
+    <td>But the agent should flag this as a potential issue. Layer 3 overrides are <em>logged</em>, not silent.</td>
+  </tr>
+  <tr>
+    <td>Project convention uses silent error handling (returning null); I-3 (fail loudly) conflicts</td>
+    <td><strong>No</strong> — I-3 cannot be overridden</td>
+    <td>Safety invariants cannot be overridden by project conventions. The agent must follow I-3 even if it means being inconsistent with legacy code.</td>
+  </tr>
+</table>
+
+<div class="callout warning">
+  <strong>Rule surface:</strong> Layer 3 can override <strong>preferences (P-*),</strong> but cannot override <strong>safety invariants (I-3, I-6)</strong>. It can override structural invariants (I-1, I-5) for consistency, but must log the override.
+</div>
+
+<h3>Layer 2 (Domain) vs Layer 1 (Base): No Override on Invariants</h3>
+
+<p><strong>Layer 2</strong> is the domain expertise pack — React patterns, Go idioms, ML pipeline conventions, etc. Domain packs can <em>add</em> rules but cannot <em>remove</em> Layer 1 invariants.</p>
+
+<table class="layer-stack">
+  <tr>
+    <th>Scenario</th>
+    <th>Override?</th>
+    <th>Rationale</th>
+  </tr>
+  <tr>
+    <td>A React domain pack recommends dynamic state loading via magic imports (context API)</td>
+    <td><strong>No</strong> — conflicts with I-2 (explicitness)</td>
+    <td>The domain pack must use explicit patterns. If the framework encourages magic, the domain pack should document the explicit alternative.</td>
+  </tr>
+  <tr>
+    <td>A Go domain pack recommends tiny interfaces (1-2 methods) per idiom</td>
+    <td><strong>No override needed</strong> — 1-2 method interfaces are consistent with I-5 (interface targeting)</td>
+    <td>Domain conventions that align with Layer 1 are fine. Override is only needed when they conflict.</td>
+  </tr>
+  <tr>
+    <td>An ML domain pack prefers notebook-style exploration (no tests, no docstrings)</td>
+    <td><strong>No</strong> — conflicts with I-4 (docs) and I-6 (testing)</td>
+    <td>For production ML code, tests and docs are essential. For exploration, use Spike mode (Layer 4).</td>
+  </tr>
+</table>
+
+<h2>Conflict Resolution Summary</h2>
+
+<table class="layer-stack">
+  <tr>
+    <th>When Layer...</th>
+    <th>Wants to Override...</th>
+    <th>Verdict</th>
+  </tr>
+  <tr>
+    <td>L4 (Mode)</td>
+    <td>I-1 through I-6, P-1 through P-3</td>
+    <td><strong>Partial:</strong> Only Spike mode can relax I-4 and P-rules. Safety invariants (I-2, I-3, I-6) always stay.</td>
+  </tr>
+  <tr>
+    <td>L3 (Project)</td>
+    <td>P-rules (preferences)</td>
+    <td><strong>Yes</strong> — for consistency, but must log the override.</td>
+  </tr>
+  <tr>
+    <td>L3 (Project)</td>
+    <td>I-rules (invariants)</td>
+    <td><strong>Only structural I-rules</strong> (I-1, I-5), for consistency. Safety I-rules (I-3, I-6) cannot be overridden.</td>
+  </tr>
+  <tr>
+    <td>L2 (Domain)</td>
+    <td>Any I-rule</td>
+    <td><strong>No.</strong> Domain packs cannot remove invariants. They can only add domain-specific rules on top.</td>
+  </tr>
+</table>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Resolve the Conflict</h3>
+<p>For each scenario, decide: which rule(s) conflict, what's the override verdict, and what should the agent do?</p>
+
+<ol>
+  <li><strong>Scenario A:</strong> You're in <strong>Spike mode</strong> exploring a new API integration. You want to skip writing docstrings and tests to move faster. The base doctrine says I-4 (inline docs) and I-6 (verify with tests).</li>
+
+  <li><strong>Scenario B:</strong> A legacy Java project uses deep inheritance (depth 5). The base doctrine says P-1 (favor composition). You need to add a new class.</li>
+
+  <li><strong>Scenario C:</strong> Your React domain pack (Layer 2) says "use the Context API for state management." The base doctrine says I-2 (complete contract explicitness — no magic). The Context API is implicit and magic-like.</li>
+
+  <li><strong>Scenario D:</strong> You're in <strong>Production mode</strong> but the project has no test suite. The base doctrine says I-6 (verify every change with tests).</li>
+</ol>
+
+<p>Write your answers in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>We're entering the final module: <strong>Module VI: Application</strong>. In <a href="0013-writing-constraint-anchored-rules.html"><strong>Lesson 13</strong></a>, you learn the skill of encoding a principle as a crisp, actionable rule — the constraint-anchored rule format format. This is where you start building your own agent's ruleset.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li>Source document — §Layer Override Matrix and Integration Protocol</li>
+  <li>coding agent rule format — on the constraint-anchored rule format itself</li>
+  <li>Research on standing rules as concise constraints</li>
+</ul>
+
+<div class="nav">
+  <a href="0011-minimal-base-doctrine.html">← Lesson 11</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0013-writing-constraint-anchored-rules.html">Lesson 13 →</a>
+</div>
+
+</body>
+</html>

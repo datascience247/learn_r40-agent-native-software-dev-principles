@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: Agent-Specific Principles</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent2); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent2);
+    border-left: 4px solid var(--accent2);
+  }
+
+  .callout.exercise h3 { color: var(--accent2); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  .principle-box {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .principle-box h3 { margin-top: 0; color: var(--accent2); }
+  .principle-box .rule { color: var(--accent3); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<h1>Lesson 10: Agent-Specific Principles</h1>
+
+<div class="meta">
+  <span class="tag empirical">Empirical</span>
+  <span class="tag consensus">Broad Consensus</span>
+  &nbsp;•&nbsp; Lesson 10 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>Lesson 9 was about <em>translation</em> — how human principles change for agents. This lesson is about <strong>net-new principles</strong> — ideas that don't exist in the human canon at all, because they solve problems that only exist for agent readers.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>Name and describe five agent-specific principles</li>
+  <li>Explain why each one doesn't apply to human readers</li>
+  <li>Recognize when a codebase violates these principles</li>
+  <li>Apply these principles when designing agent rules</li>
+</ul>
+
+<hr>
+
+<h2>The Five Agent-Specific Principles</h2>
+
+<p>These principles come from the source document and from practical experience with LLM coding agents. They address the fundamental asymmetry: an agent has no persistent memory, a tiny effective context, and no ability to infer implicit knowledge.</p>
+
+<div class="principle-box">
+<h3>1. Zero-State Comprehensibility</h3>
+<p class="rule">Every file, module, and function must be understandable on its own, with zero historical context.</p>
+<p>This is the most important agent-native principle. A human reading code can draw on project history, team conversations, PR reviews, and years of context. An agent has <strong>none of that</strong>. Every file it opens, it sees for the first time.</p>
+<p><strong>How to apply:</strong></p>
+<ul>
+  <li>Every file should have a clear, documented purpose — what it does, what it depends on, what it exports</li>
+  <li>Every public function should document its contract (inputs, outputs, errors, side effects)</li>
+  <li>Don't rely on the agent reading files "in order" — it may jump around</li>
+  <li>A module's entry point should be <em>at the top</em>, with all context needed to use it</li>
+</ul>
+<p><strong>Why it doesn't apply to humans:</strong> Humans have project memory. They know what that module does because they've seen it before. They can ask a colleague. They remember the conversation from standup.</p>
+</div>
+
+<div class="principle-box">
+<h3>2. Context Isolation</h3>
+<p class="rule">Each autonomous task should execute in its own isolated context, with a clean working memory and a compressed handover.</p>
+<p>Long-running single sessions accumulate "context debris" — stale file reads, failed tool outputs, debug traces — that degrades reasoning quality. The remedy is to structure work as <strong>serial subagents</strong>: each subagent gets a clean context, executes one task, and produces a compressed result for the coordinator.</p>
+<p><strong>How to apply:</strong></p>
+<ul>
+  <li>Design your agent's workflow as a coordinator + subagent pattern</li>
+  <li>Each subagent receives a focused task description and only the files it needs</li>
+  <li>Subagents return structured results (not raw chat transcripts)</li>
+  <li>The coordinator merges subagent outputs, never doing deep work itself</li>
+</ul>
+<p><strong>Why it doesn't apply to humans:</strong> Humans don't have context decay in the same way. A human can work in the same terminal for 8 hours without losing reasoning quality. Context isolation is solving a transformer-specific problem.</p>
+</div>
+
+<div class="principle-box">
+<h3>3. Closed-Loop Quality Gating</h3>
+<p class="rule">Every code change must be verified by an independent, programmatic quality gate — never by the agent's own self-review.</p>
+<p>An agent cannot reliably review its own output. Its cognitive blind spots are mirrored in its verification reasoning. The fix is <strong>external validation</strong>: static analysis, automated tests, linters, type checkers — anything that operates outside the generating LLM's context.</p>
+<p><strong>How to apply:</strong></p>
+<ul>
+  <li>Every edit must be followed by: compile → lint → test → type-check</li>
+  <li>Never trust an agent's claim that "this looks correct" — run the gate</li>
+  <li>The quality gate must be independent of the generation context (e.g., run in CI, not in the agent's session)</li>
+  <li>Treat test failures as the primary feedback signal for iterative refinement</li>
+</ul>
+<p><strong>Why it doesn't apply to humans:</strong> Humans can self-review effectively (to a degree). A developer can spot their own mistakes by re-reading code. An LLM generating code cannot — it will confidently reassert its hallucination.</p>
+</div>
+
+<div class="principle-box">
+<h3>4. State Externalization</h3>
+<p class="rule">An agent's operational state must be continuously written to durable, external files — never carried only in conversation history.</p>
+<p>When an agent works on a multi-step task, its understanding of "where am I?" lives in the context window. If context decays, the agent loses its place. The fix: write progress to a <code>progress.md</code> (or <code>progress.json</code>) file at every logical step.</p>
+<p><strong>How to apply:</strong></p>
+<ul>
+  <li>At the start of a multi-step task, create a structured progress document</li>
+  <li>After each step, update it with: completed items, remaining items, decisions made, blockers</li>
+  <li>The progress file becomes the ground truth for "where are we?" — even if the agent is interrupted mid-session</li>
+  <li>The progress file also serves as handover document for context rotation (principle 5)</li>
+</ul>
+<p><strong>Why it doesn't apply to humans:</strong> Humans maintain state in biological memory. We know what step we're on. We don't lose our place when context changes. But agents have no reliable working memory across steps.</p>
+</div>
+
+<div class="principle-box">
+<h3>5. Structured Context Rotation</h3>
+<p class="rule">When context utilization exceeds ~60-65%, the agent must pause, serialize its state, clear the session, and restart from the handover document.</p>
+<p>This is the escape hatch for context decay. Instead of letting the session degrade into confusion, the agent <em>proactively</em> resets. The handover document (from principle 4) becomes the first user turn in the new session, providing a clean, complete summary of what's been done and what remains.</p>
+<p><strong>How to apply:</strong></p>
+<ul>
+  <li>Teach the agent to monitor its own context utilization</li>
+  <li>At 60-65% utilization, trigger a structured handover</li>
+  <li>Write the handover to a canonical location (e.g., <code>.agents/handover.md</code>)</li>
+  <li>The handover includes: dispatch ID, % context used, completed work, remaining tasks, next concrete step (with file paths, PIDs, ports)</li>
+  <li>Clear the session; the handover is the first turn</li>
+</ul>
+<p><strong>Why it doesn't apply to humans:</strong> Humans don't have a "context utilization percentage." We just get tired. A coffee break is our context rotation — and it works differently, restoring attention rather than preserving state.</p>
+</div>
+
+<h2>The Principles Together</h2>
+
+<p>These five principles form an <strong>interlocking system</strong>:</p>
+
+<ol>
+  <li><strong>Zero-State:</strong> Write code that a fresh agent can understand — it's the baseline assumption</li>
+  <li><strong>Context Isolation:</strong> Structure work so each agent gets a clean, focused context</li>
+  <li><strong>Quality Gating:</strong> Never trust self-review — verify externally</li>
+  <li><strong>State Externalization:</strong> Write progress to files so state survives context resets</li>
+  <li><strong>Context Rotation:</strong> When context degrades, reset gracefully using externalized state</li>
+</ol>
+
+<p>Principles 4 and 5 are the <strong>infrastructure</strong> that makes the rest possible. Without externalized state, context isolation and rotation have nothing to hand over. Without zero-state, even a clean context can't make sense of the code.</p>
+
+<div class="callout info">
+  <strong>Agent-native architecture:</strong> A well-designed agent system can be seen as a <strong>virtual machine</strong> where the context window is RAM (volatile, limited) and the file system is disk (persistent, slow but reliable). State externalization is the "save to disk" operation. Context rotation is "reboot from saved state." This metaphor helps make these principles intuitive.
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Spot the Violation</h3>
+<p>For each scenario, identify which agent-specific principle(s) is violated and what the consequence would be:</p>
+
+<ol>
+  <li><strong>Scenario A:</strong> An agent is asked to add a feature to a codebase. It reads 12 files to understand the architecture. After 15 tool calls, it starts generating incorrect code because it's losing track of the requirements.</li>
+
+  <li><strong>Scenario B:</strong> An agent writes a fix, says "looks good to me," and marks the task as complete. The fix introduces a regression that isn't caught until deployment.</li>
+
+  <li><strong>Scenario C:</strong> A module's main entry point is buried at the bottom of the file. To understand what it does, the agent must read 300 lines of private helpers first. The module has no docstring.</li>
+
+  <li><strong>Scenario D:</strong> An agent works on a 5-step deployment task. It completes steps 1-3, then the session hits the context limit and is terminated. The next session starts from scratch — the agent doesn't know what was done.</li>
+</ol>
+
+<p>Write your answers in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>We're entering <strong>Module V: The Doctrine</strong>. In <a href="0011-minimal-base-doctrine.html"><strong>Lesson 11</strong></a>, we lay out the actual output — the minimal base doctrine from the source document. The non-negotiable invariants, the overridable preferences, and the operational handover protocol. This is where everything we've learned compresses into rules.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li>Source document — §Core Agent-Native Design Principles (the source of these five)</li>
+  <li>coding agent docs on skills and extensions — see how context isolation is implemented</li>
+  <li><a href="https://en.wikipedia.org/wiki/Context_switch">Wikipedia: Context Switch</a> — the human equivalent (much costlier than agent context rotation)</li>
+</ul>
+
+<div class="nav">
+  <a href="0009-how-agents-read-code-differently.html">← Lesson 9</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0011-minimal-base-doctrine.html">Lesson 11 →</a>
+</div>
+
+</body>
+</html>

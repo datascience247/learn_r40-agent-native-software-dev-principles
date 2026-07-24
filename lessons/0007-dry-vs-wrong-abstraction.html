@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: DRY vs The Wrong Abstraction</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0d0d12;
+    --bg-alt: #15151e;
+    --bg-code: #1a1a26;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #7cb8ff;
+    --accent2: #f0a070;
+    --accent3: #70c090;
+    --border: #2a2a3e;
+    --warning: #e8c070;
+    --error: #e07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent2);
+    color: var(--accent2);
+  }
+
+  h2 { font-size: 1.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--accent3); }
+
+  p { margin-bottom: 1rem; }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -0.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta a { color: var(--accent); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-code);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  pre .hl { color: var(--accent2); }
+  pre .cm { color: #6a6a8a; font-style: italic; }
+  pre .kw { color: var(--accent); }
+  pre .str { color: var(--accent3); }
+
+  blockquote {
+    border-left: 3px solid var(--accent2);
+    background: var(--bg-alt);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  blockquote strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  ul, ol { margin: 0.5rem 0 1.5rem 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout.warning {
+    border-color: var(--warning);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout.info {
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout.exercise {
+    border-color: var(--accent3);
+    border-left: 4px solid var(--accent3);
+  }
+
+  .callout.exercise h3 { color: var(--accent3); margin-top: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.empirical { border-color: var(--accent3); color: var(--accent3); }
+  .tag.consensus { border-color: var(--accent); color: var(--accent); }
+  .tag.contested { border-color: var(--warning); color: var(--warning); }
+  .tag.folklore { border-color: var(--error); color: var(--error); }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .disabled { color: var(--text-muted); }
+
+  p.agent-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  .decision-box {
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--bg-alt);
+  }
+
+  .decision-box h3 { color: var(--accent); margin-top: 0; }
+  .decision-box .when { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<h1>Lesson 7: DRY vs The Wrong Abstraction</h1>
+
+<div class="meta">
+  <span class="tag contested">Contested</span>
+  &nbsp;•&nbsp; Lesson 7 of 14 &nbsp;•&nbsp; <a href="../index.html">Full Plan →</a>
+</div>
+
+<p>If Lesson 6 was about <em>how big</em> a function should be, this lesson is about <em>when to eliminate repetition</em>. The DRY (Don't Repeat Yourself) principle is one of the most widely taught ideas in software engineering — but it's also one of the most misapplied.</p>
+
+<p>By the end of this lesson, you'll be able to:</p>
+<ul>
+  <li>State both the DRY principle and the "Wrong Abstraction" counterargument</li>
+  <li>Identify when duplication is safe and when it's dangerous</li>
+  <li>Apply the three-occurrence heuristic</li>
+  <li>Understand why premature abstraction is especially harmful in agent-managed codebases</li>
+</ul>
+
+<hr>
+
+<h2>DRY: The Original Principle</h2>
+
+<p>DRY comes from <em><a href="https://pragprog.com/titles/tpp20/">The Pragmatic Programmer</a></em> by Andy Hunt and Dave Thomas (1999). Its official formulation:</p>
+
+<blockquote>
+"Every piece of knowledge must have a single, unambiguous, authoritative representation within a system."
+<strong>— Hunt & Thomas, <em>The Pragmatic Programmer</em></strong>
+</blockquote>
+
+<p>Note what it says: <strong>knowledge</strong>, not <strong>code</strong>. DRY is about avoiding duplication of <em>concepts and logic</em>, not about avoiding ever typing the same characters twice. This distinction is crucial and widely ignored.</p>
+
+<p>A genuine DRY violation — where the same business rule is duplicated:</p>
+
+<pre><span class="cm"># Two places enforce "orders over $100 get free shipping"</span>
+
+<span class="cm"># In checkout.py</span>
+<span class="kw">if</span> order.total > 100:
+    shipping = 0
+
+<span class="cm"># In shipping.py</span>
+<span class="kw">if</span> order_total > 100:
+    shipping_cost = 0</pre>
+
+<p>If the threshold changes to $150, one of these will be missed. That's a genuine DRY violation — a piece of <em>knowledge</em> (the free shipping rule) is duplicated.</p>
+
+<p>BUT — a false DRY violation, where coincidentally-similar code is extracted prematurely:</p>
+
+<pre><span class="cm"># Two functions happen to do similar-looking string formatting</span>
+
+<span class="cm"># In user_service.py</span>
+<span class="kw">def</span> format_user_name(first, last):
+    <span class="kw">return</span> <span class="str">f"{last}, {first}"</span>
+
+<span class="cm"># In product_service.py</span>
+<span class="kw">def</span> format_product_code(category, id):
+    <span class="kw">return</span> <span class="str">f"{category}-{id}"</span></pre>
+
+<p>A zealous DRY-enforcer might extract these into a shared <code>format_utils.py</code> with a general <code>join_with_separator()</code> function. But these two formats have <strong>no shared business meaning</strong> — they just happen to look the same. Extracting them creates a dependency between two unrelated services for no benefit.</p>
+
+<h2>The "Wrong Abstraction" Counterargument</h2>
+
+<p>Sandi Metz, in her influential 2016 blog post <strong><a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">"The Wrong Abstraction"</a></strong>, argues the opposite:</p>
+
+<blockquote>
+"Duplication is far cheaper than the wrong abstraction."
+<strong>— Sandi Metz</strong>
+</blockquote>
+
+<p>Her reasoning: when you have two pieces of code that look similar, the natural impulse is to DRY them up into a shared abstraction. But <em>similar ≠ the same</em>. The two pieces of code might be on diverging trajectories. By unifying them prematurely, you create a rigid abstraction that:<p>
+
+<ol>
+  <li>Makes both call sites harder to change independently</li>
+  <li>Requires adding conditional parameters to the shared function (turning it into a shallow module)</li>
+  <li>Creates coupling between unrelated features</li>
+</ol>
+
+<p>The result is what Metz calls the <strong>"wrong abstraction"</strong> — a shared module that doesn't actually represent a single concept, but was created because code <em>looked</em> the same. Over time, as the two call sites diverge, the shared abstraction accumulates flags, special cases, and technical debt until it becomes harder to maintain than the original duplication.</p>
+
+<div class="callout warning">
+  <strong>Empirical note:</strong> While there's no controlled study specifically testing "wrong abstractions" vs duplication, the general principle is supported by evidence on coupling and cohesion (Lesson 4). An abstraction that binds unrelated concepts degrades cohesion and increases coupling. The 2023 Google study on codebase decay found that <em>unnecessary abstraction</em> was one of the top predictors of long-term maintenance difficulty.
+</div>
+
+<h2>The Three-Occurrence Heuristic</h2>
+
+<p>A practical rule of thumb that resolves much of the debate: <strong>don't abstract until the third occurrence.</strong></p>
+
+<p>Rule of Three:</p>
+<ul>
+  <li><strong>First occurrence</strong> — just write it. You don't know what pattern exists yet.</li>
+  <li><strong>Second occurrence</strong> — resist the urge to abstract. You now know there are <em>two</em> cases, but you still don't know what the <em>third</em> will look like. The abstraction you'd build now might not fit the third case.</li>
+  <li><strong>Third occurrence</strong> — <em>now</em> you can see the shape of the pattern. Abstract with confidence.</li>
+</ul>
+
+<div class="callout info">
+  <strong>The principle behind it:</strong> Two data points don't define a curve. Three data points give you a hint. The cost of premature abstraction is higher than the cost of a third duplication because the abstraction forces you to guess the underlying pattern before you have enough information to see it.
+</div>
+
+<p>This directly contradicts the zealous DRY-enforcer who extracts a shared function on the <em>second</em> occurrence. And it aligns with Metz's advice: the wrong abstraction is more expensive than duplication because abstraction creates <em>coupling</em> between the callers, while duplication keeps them independent.</p>
+
+<h2>Agent-Native View: Duplication vs Abstraction</h2>
+
+<p class="agent-note">For agents, the calculus shifts slightly. A fresh-context agent reading duplicated code sees each copy in isolation — it doesn't <em>know</em> the other copy exists unless it discovers it. This means bugs in one copy won't automatically be fixed in the other. That's a real cost.
+
+<p class="agent-note">But the wrong abstraction is <em>worse</em> for an agent. A shared utility function with 5 boolean flags and 3 special cases forces the agent to understand the entire matrix of combinations before using it. The duplicated code is simpler per-site, even if there's more of it total. For an agent, <strong>the cost of understanding a complex abstraction often exceeds the cost of maintaining two copies.</strong></p>
+
+<h2>Decision Matrix</h2>
+
+<div class="decision-box">
+<h3>DRY up (abstract) when:</h3>
+<ul class="when">
+  <li>The duplicated code represents a <strong>stable business rule</strong> that is unlikely to change independently (tax rates, cryptographic algorithms, compliance checks)</li>
+  <li>The duplication is in <strong>three or more</strong> places and the pattern is clear</li>
+  <li>A bug in one copy would <strong>necessarily</strong> be a bug in all copies (same concept, not coincidental similarity)</li>
+  <li>The abstraction has a <strong>natural name</strong> — it represents a real concept in the domain</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<h3>Duplicate (keep separate) when:</h3>
+<ul class="when">
+  <li>The similarity is <strong>coincidental</strong> — same formatting, different domain concepts</li>
+  <li>There are <strong>fewer than three</strong> occurrences</li>
+  <li>The code is in <strong>fluid business domains</strong> where rules change frequently and may diverge</li>
+  <li>Extracting would require <strong>adding parameters or flags</strong> to handle differences</li>
+  <li>An agent will need to modify one call site independently of the other</li>
+</ul>
+</div>
+
+<hr>
+
+<div class="callout exercise">
+<h3>✏️ Exercise: Should You DRY This?</h3>
+<p>No code writing. For each scenario, decide: <strong>DRY it up (abstract)</strong> or <strong>leave it duplicated</strong>? Justify your choice.</p>
+
+<ol>
+  <li><strong>Scenario A:</strong> Two microservices both validate email addresses using the same regex pattern. The email format is governed by an RFC (stable standard).</li>
+
+  <li><strong>Scenario B:</strong> Three different reporting functions each apply a "premium customer discount" of 15% if the customer's lifetime spend exceeds $10,000. The discount rate and threshold are set by the business team and change quarterly.</li>
+
+  <li><strong>Scenario C:</strong> Two frontend components both render a date picker with the same styling, but they fetch data from different APIs and handle selection differently.</li>
+
+  <li><strong>Scenario D:</strong> A developer extracted a shared <code>process_item()</code> function that handles 4 different item types. Each type has 2-3 unique fields, controlled by boolean flags. There are currently 2 call sites.</li>
+</ol>
+
+<p>Write your answers in <strong>NOTES.md</strong>.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>In <a href="0008-comments-tdd-inheritance-ddd.html"><strong>Lesson 8</strong></a>, we'll survey the remaining major fault lines in one lesson: comments (essential vs failure), TDD (what the evidence says), inheritance vs composition, and DDD vs simplicity-first.</p>
+
+<div class="callout">
+  <p><strong>Remember:</strong> Ask follow-up questions about anything unclear. We can slow down, re-explain, or add more examples.</p>
+</div>
+
+<h2>Recommended Reading</h2>
+<ul>
+  <li><a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Metz, "The Wrong Abstraction" (2016)</a> — the definitive argument</li>
+  <li><a href="https://pragprog.com/titles/tpp20/">Hunt & Thomas, <em>The Pragmatic Programmer</em></a> — Chapter on DRY (note: DRY is about knowledge, not code)</li>
+  <li><a href="https://en.wikipedia.org/wiki/Don%27t_repeat_yourself">Wikipedia: Don't Repeat Yourself</a> — overview of the principle</li>
+  <li><a href="https://grugbrain.dev/">The Grug Brained Developer</a> — section on duplication ("grug prefer duplication over abstraction")</li>
+</ul>
+
+<div class="nav">
+  <a href="0006-small-functions-vs-deep-modules.html">← Lesson 6</a>
+  <a href="../index.html">Lesson Plan</a>
+  <a href="0008-comments-tdd-inheritance-ddd.html">Lesson 8 →</a>
+</div>
+
+</body>
+</html>
